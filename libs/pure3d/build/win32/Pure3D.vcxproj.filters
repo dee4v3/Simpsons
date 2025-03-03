@@ -1,0 +1,729 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Core Source">
+      <UniqueIdentifier>{da53cd85-60b3-434e-bdcd-fba1bf85fd8d}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Core Headers">
+      <UniqueIdentifier>{f97e7783-3083-447c-8a82-d58eebf68afe}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Core Win32 Source">
+      <UniqueIdentifier>{6cceec65-9ad8-4346-80dc-f6bacb34d783}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Core Win32 Headers">
+      <UniqueIdentifier>{24413dca-98dd-44db-92a9-6501984c20b7}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Anim Source">
+      <UniqueIdentifier>{392a125f-6724-4676-b5fd-25fdd278e5a5}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Anim Headers">
+      <UniqueIdentifier>{57083070-5d9b-4aaa-870a-8cdea62ec1ff}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Effects Source">
+      <UniqueIdentifier>{51f15f91-88fe-4818-b339-c01c889063fc}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Effects Headers">
+      <UniqueIdentifier>{ca6d7b27-305b-4676-a14a-437b66a1416e}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Scenegraph Source">
+      <UniqueIdentifier>{48fcfb15-654f-414c-86e4-31da6ca77ea2}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Scenegraph Headers">
+      <UniqueIdentifier>{db62d140-008c-4c2e-8224-4c936d1ff2ec}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Constants">
+      <UniqueIdentifier>{3608217a-cab1-4cb3-96d4-a20236957e67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shadow">
+      <UniqueIdentifier>{ffbc1501-c769-4534-a533-2d0e3145f3c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shadow\implementation">
+      <UniqueIdentifier>{aa3986f9-f5d3-49db-9ac8-66dcd6297846}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\p3d\ambientlight.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\billboardobject.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\bmp.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\camera.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\cameraloader.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\chunkfile.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\context.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\debugdraw.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\directionallight.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\displaylist.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\drawable.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\dxtn.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\entity.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\error.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\file.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\fileftt.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\font.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\gameattr.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\geometry.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\image.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\imageconverter.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\imagefactory.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\imagefont.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\inventory.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\light.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\lightloader.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\lightschooser.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\loaders.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\loadmanager.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\locator.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\lzr.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\matrixstack.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\memheap.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\memory.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\memorysection.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\png.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\pointcamera.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\pointlight.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\primgroup.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\rawimage.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\refcounted.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\shader.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\spotlight.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\sprite.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\table.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\targa.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\textdataparser.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\textstring.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\texture.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\texturefont.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\unicode.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\utility.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\vectorcamera.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\vertexlist.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\view.cpp">
+      <Filter>Core Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\platform\win32\plat_filemap.cpp">
+      <Filter>Core Win32 Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\platform\win32\platform.cpp">
+      <Filter>Core Win32 Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\animate.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\animatedobject.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\billboardobjectanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\cameraanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\channel.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\compositedrawable.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\drawablepose.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\event.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\eventanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\expression.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\expressionanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\expressionoffsets.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\instancedgeometry.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\lightanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\multicontroller.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\polyskin.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\pose.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\poseanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\sequencer.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\shaderanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\skeleton.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\textureanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\vertexanimcontroller.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\vertexanimkey.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\vertexanimobject.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\vertexoffsetexpression.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\anim\visibilityanimation.cpp">
+      <Filter>Anim Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\effect.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\optic.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\opticlensflare.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\opticloader.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particlearray.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particleemitter.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particlegenerator.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particleloader.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particlepool.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particlesystem.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particletype.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\particleutility.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\effects\transitionmanager.cpp">
+      <Filter>Effects Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\scenegraph\nodeanimation.cpp">
+      <Filter>Scenegraph Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\scenegraph\scenegraph.cpp">
+      <Filter>Scenegraph Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\shadow\shadow_common.cpp">
+      <Filter>shadow\implementation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\shadow\shadow_gc.cpp">
+      <Filter>shadow\implementation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\shadow\shadow_generic.cpp">
+      <Filter>shadow\implementation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\p3d\shadow\shadow_ps2.cpp">
+      <Filter>shadow\implementation</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\p3d\ambientlight.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\array.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\billboardobject.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\bmp.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\buildconfig.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\buildconfig_debug.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\buildconfig_release.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\buildconfig_tune.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\camera.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\chunkfile.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\context.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\debugdraw.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\directionallight.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\displaylist.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\drawable.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\dxtn.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\entity.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\entitytable.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\error.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\file.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\fileftt.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\font.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\gameattr.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\geometry.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\ignoreloader.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\image.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\imageconverter.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\imagefactory.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\imagefont.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\inventory.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\light.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\lightschooser.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\loadmanager.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\locator.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\lzr.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\matrixstack.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\memheap.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\memory.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\memorysection.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\p3dtypes.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\plat_filemap.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\plat_types.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\platform.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\png.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\pointcamera.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\pointlight.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\primgroup.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\pure3d.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\rawimage.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\refcounted.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\safecast.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\shader.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\spotlight.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\sprite.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\table.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\targa.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\textdataparser.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\textstring.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\texture.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\texturefont.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\unicode.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\utility.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\vectorcamera.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\vertexlist.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\view.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\platform\win32\plat_filemap.hpp">
+      <Filter>Core Win32 Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\platform\win32\plat_types.hpp">
+      <Filter>Core Win32 Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\platform\win32\platform.hpp">
+      <Filter>Core Win32 Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\animate.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\animatedobject.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\billboardobjectanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\cameraanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\channel.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\compositedrawable.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\drawablepose.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\event.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\eventanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\expression.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\expressionanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\expressionoffsets.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\instancedgeometry.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\lightanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\multicontroller.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\polyskin.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\pose.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\poseanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\sequencer.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\shaderanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\skeleton.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\textureanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\vertexanimcontroller.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\vertexanimkey.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\vertexanimobject.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\vertexoffsetexpression.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\anim\visibilityanimation.hpp">
+      <Filter>Anim Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\effect.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\optic.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\opticconstants.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\opticlensflare.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\opticloader.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particlearray.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particleconstants.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particleemitter.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particlegenerator.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particleloader.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particlepool.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particlesystem.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particletype.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\particleutility.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\effects\transitionmanager.hpp">
+      <Filter>Effects Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\scenegraph\nodeanimation.hpp">
+      <Filter>Scenegraph Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\scenegraph\scenegraph.hpp">
+      <Filter>Scenegraph Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\constants\atenum.hpp">
+      <Filter>Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\constants\chunkids.hpp">
+      <Filter>Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\constants\chunks.h">
+      <Filter>Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\constants\psenum.hpp">
+      <Filter>Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\shadow.hpp">
+      <Filter>shadow</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\p3d\shadow\implementation.hpp">
+      <Filter>shadow\implementation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\constants\version.hpp">
+      <Filter>Core Headers</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\p3d\inventoryiterator.inl">
+      <Filter>Core Headers</Filter>
+    </None>
+  </ItemGroup>
+</Project>

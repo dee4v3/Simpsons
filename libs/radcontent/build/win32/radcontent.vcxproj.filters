@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="radload">
+      <UniqueIdentifier>{14f9a8fd-d269-42ae-b918-ec81a3ab8526}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="radload\src">
+      <UniqueIdentifier>{dbb2108d-c055-44fd-95e5-18a4a87c9bc3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="radload\inc">
+      <UniqueIdentifier>{c9e16392-cc20-430d-a723-2ade5bb614bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="radload\inc\utility">
+      <UniqueIdentifier>{74a6adf0-2a9e-40b9-a417-0813e1ae6569}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\radload\hashtable.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\inventory.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\manager.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\object.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\queue.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\request.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radload\stream.cpp">
+      <Filter>radload\src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\inc\radload\loader.hpp">
+      <Filter>radload\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\radload.hpp">
+      <Filter>radload\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\radloadconfig.hpp">
+      <Filter>radload\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\utility\hashtable.hpp">
+      <Filter>radload\inc\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\utility\inventory.hpp">
+      <Filter>radload\inc\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\utility\object.hpp">
+      <Filter>radload\inc\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\utility\queue.hpp">
+      <Filter>radload\inc\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radload\utility\stream.hpp">
+      <Filter>radload\inc\utility</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

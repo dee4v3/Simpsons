@@ -1,0 +1,82 @@
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\remotescript.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\script.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoenum.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfointliteral.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoparam.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoinstance.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfointerface.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoloader.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfomethod.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfosystem.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\win32typeinfovfcall.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfodistributor.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoutil.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\radfactory.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\namespace.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\radscript.bsc
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\radscript.pch
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\vc120.pdb
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\vc120.idb
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\pch.sbr
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\pch.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\namespace.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\radfactory.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoutil.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfodistributor.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\win32typeinfovfcall.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfosystem.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfomethod.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoloader.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfointerface.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoinstance.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoparam.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfointliteral.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\typeinfoenum.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\script.obj
+g:\code\simpsons hit&run\game\libs\radscript\build\win32\debug\remotescript.obj
+g:\code\simpsons hit&run\game\libs\radscript\lib\radscriptwd.lib
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\namespace.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\pch.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radfactory.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\remotescript.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\script.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfodistributor.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoenum.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoinstance.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfointerface.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfointliteral.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoloader.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfomethod.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoparam.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfosystem.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoutil.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\win32typeinfovfcall.obj
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.pch
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\vc120.idb
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\vc120.pdb
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.bsc
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\namespace.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\pch.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radfactory.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\remotescript.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\script.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfodistributor.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoenum.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoinstance.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfointerface.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfointliteral.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoloader.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfomethod.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoparam.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfosystem.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\typeinfoutil.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\win32typeinfovfcall.sbr
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\bscmake.command.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\bscmake.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\bscmake.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\cl.command.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\cl.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\cl.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\lib-link.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\lib-link.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\radscript\build\win32\debug\radscript.tlog\lib.command.1.tlog

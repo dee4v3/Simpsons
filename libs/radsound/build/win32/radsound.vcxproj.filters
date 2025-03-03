@@ -1,0 +1,210 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="inc">
+      <UniqueIdentifier>{97d968c1-b393-493a-b29a-641dd1ef486c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{5d837563-67ed-40e7-afe5-14dff88e260d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\pch">
+      <UniqueIdentifier>{99465b42-675e-44b9-a3c5-5381f22c183b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\hal">
+      <UniqueIdentifier>{7e7863f2-d170-4cd5-8c85-5f59c4ef192c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\hal\common">
+      <UniqueIdentifier>{c5713c50-17a7-408e-bbb4-6aed37e5a837}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\hal\win32">
+      <UniqueIdentifier>{1a86a817-99ab-466e-aaf0-c818daad23c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radsound">
+      <UniqueIdentifier>{981c4bb5-5e96-4e96-971f-e6106c620025}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\common|">
+      <UniqueIdentifier>{880ff60b-4857-48a8-b18f-1837cde9aa1b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\math">
+      <UniqueIdentifier>{c1b2d8e0-3c47-48f3-afdc-c441397d7c24}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\inc\radsound.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radsound_hal.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radsound_win32.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radsoundfile.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radsoundmath.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\pch\pch.hpp">
+      <Filter>src\pch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\common\audioformat.hpp">
+      <Filter>src\hal\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\common\banner.hpp">
+      <Filter>src\hal\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\common\memoryregion.hpp">
+      <Filter>src\hal\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\common\rolloff.hpp">
+      <Filter>src\hal\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\buffer.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\bufferloader.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\effect.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\listener.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\positionalgroup.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\radsoundwin.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\system.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hal\win32\voice.hpp">
+      <Filter>src\hal\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\buffereddatasource.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\clip.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\clipplayer.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\datacache.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\memorydatasource.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\memoryspaceobject.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\radicaladpcm.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\rsdfiledatasource.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\stitcheddatasource.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radsound\streamplayer.hpp">
+      <Filter>src\radsound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\common\radsoundobject.hpp">
+      <Filter>src\common|</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\common\radsoundupdatableobject.hpp">
+      <Filter>src\common|</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\pch\pch.cpp">
+      <Filter>src\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\common\audioformat.cpp">
+      <Filter>src\hal\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\common\banner.cpp">
+      <Filter>src\hal\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\common\memoryregion.cpp">
+      <Filter>src\hal\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\common\radsoundfile.cpp">
+      <Filter>src\hal\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\common\rolloff.cpp">
+      <Filter>src\hal\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\buffer.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\bufferloader.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\effect.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\listener.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\positionalgroup.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\radsoundwin.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\system.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hal\win32\voice.cpp">
+      <Filter>src\hal\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\buffereddatasource.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\clip.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\clipplayer.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\datacache.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\memorydatasource.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\memoryspaceobject.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\radicaladpcm.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\rsdfiledatasource.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\stitcheddatasource.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radsound\streamplayer.cpp">
+      <Filter>src\radsound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\common\radsoundobject.cpp">
+      <Filter>src\common|</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\common\radsoundupdatableobject.cpp">
+      <Filter>src\common|</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\math\radsoundmath.cpp">
+      <Filter>src\math</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\releasenotes.txt" />
+  </ItemGroup>
+</Project>

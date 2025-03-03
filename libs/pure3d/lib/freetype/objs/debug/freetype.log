@@ -1,0 +1,40 @@
+﻿C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1126,5): warning MSB4211: The property "GetTargetPathDependsOn" is being set to a value for the first time, but it was already consumed at "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\amd64\Microsoft.Common.CurrentVersion.targets (2243,5)".
+  autohint.c
+  ftbase.c
+  ftdebug.c
+  ftglyph.c
+  ftinit.c
+  ftmm.c
+  ftsystem.c
+  cff.c
+  type1cid.c
+  pcf.c
+  psaux.c
+  psmodule.c
+  raster.c
+  sfnt.c
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\base\ftsystem.c(131,12): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\pcf\pcfread.c(454,7): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (compiling source file '../../../src/pcf/pcf.c')
+  
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\pcf\pcfread.c(464,9): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (compiling source file '../../../src/pcf/pcf.c')
+  
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\pcf\pcfread.c(970,11): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (compiling source file '../../../src/pcf/pcf.c')
+  
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\pcf\pcfread.c(1049,13): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (compiling source file '../../../src/pcf/pcf.c')
+  
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\pcf\pcfread.c(1050,13): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (compiling source file '../../../src/pcf/pcf.c')
+  
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\src\psnames\psmodule.c(109,9): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  smooth.c
+  truetype.c
+  type1.c
+  winfnt.c
+  Generating Code...
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1557,5): warning MSB8012: TargetPath(C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\objs\debug\freetype.lib) does not match the Library's OutputFile property value (C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\objs\freetyped.lib). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1559,5): warning MSB8012: TargetName(freetype) does not match the Library's OutputFile property value (freetyped). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+  freetype.vcxproj -> C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\freetype\objs\debug\freetype.lib

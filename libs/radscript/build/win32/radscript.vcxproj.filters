@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="script">
+      <UniqueIdentifier>{0d1c63bb-fdb3-45f9-8a5a-dbc813a82bb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="typeinfo">
+      <UniqueIdentifier>{e512ed24-018e-480c-b2dd-5c9cb9317efe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="typeinfo\win32">
+      <UniqueIdentifier>{d6ba30f4-e440-41d1-abf4-84e33fb8bfeb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc">
+      <UniqueIdentifier>{a36ed497-052a-420d-96de-45fca86c4cf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="typeinfoutil">
+      <UniqueIdentifier>{bb5d8d34-d2f6-4cb8-b761-69b18f4e12a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="factory">
+      <UniqueIdentifier>{9762493c-7491-495e-95fd-6d0efba05f9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="namespace">
+      <UniqueIdentifier>{f172bc87-817b-4d94-af65-f26462b0b4ae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pch">
+      <UniqueIdentifier>{320ad944-01a1-4e2f-8ceb-d81e9321747d}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\script\remotescript.cpp">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\script\script.cpp">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\TypeInfoEnum.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\TypeInfoIntLiteral.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\TypeInfoParam.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\typeinfoinstance.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\typeinfointerface.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\typeinfoloader.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\typeinfomethod.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\typeinfosystem.cpp">
+      <Filter>typeinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo\win32\win32typeinfovfcall.cpp">
+      <Filter>typeinfo\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfoutil\typeinfodistributor.cpp">
+      <Filter>typeinfoutil</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfoutil\typeinfoutil.cpp">
+      <Filter>typeinfoutil</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\factory\radfactory.cpp">
+      <Filter>factory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\namespace\namespace.cpp">
+      <Filter>namespace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pch\pch.cpp">
+      <Filter>pch</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\src\typeinfo\win32\win32typeinfovfCall.h">
+      <Filter>typeinfo\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radfactory.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radnamespace.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radscript.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radtypeinfo.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radtypeinfoutil.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\pch\pch.hpp">
+      <Filter>pch</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

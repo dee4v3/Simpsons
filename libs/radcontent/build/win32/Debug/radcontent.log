@@ -1,0 +1,13 @@
+﻿C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1126,5): warning MSB4211: The property "GetTargetPathDependsOn" is being set to a value for the first time, but it was already consumed at "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\amd64\Microsoft.Common.CurrentVersion.targets (2243,5)".
+  hashtable.cpp
+  inventory.cpp
+  manager.cpp
+  object.cpp
+  queue.cpp
+  request.cpp
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\radcontent\src\radload\manager.cpp(294,5): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  stream.cpp
+  Generating Code...
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1557,5): warning MSB8012: TargetPath(C:\ipworkingmain\Simpsons Hit&Run\game\libs\radcontent\build\win32\Debug\radcontent.lib) does not match the Library's OutputFile property value (C:\ipworkingmain\Simpsons Hit&Run\game\libs\radcontent\lib\radcontentwd.lib). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1559,5): warning MSB8012: TargetName(radcontent) does not match the Library's OutputFile property value (radcontentwd). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+  radcontent.vcxproj -> C:\ipworkingmain\Simpsons Hit&Run\game\libs\radcontent\build\win32\Debug\radcontent.lib

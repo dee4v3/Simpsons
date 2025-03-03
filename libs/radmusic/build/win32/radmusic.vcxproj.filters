@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{0c884654-c33c-4694-9917-8fc69490996d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\pch">
+      <UniqueIdentifier>{485124a4-3ce8-4212-9479-36fb97781e7d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic">
+      <UniqueIdentifier>{9735e6be-18e5-4632-8d67-923d76240a8a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic\framework">
+      <UniqueIdentifier>{454c85be-783a-4d74-aa1c-d2cedc4207bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic\schema">
+      <UniqueIdentifier>{655322cc-8f69-4dee-9dcb-f48eea2c243a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic\resource">
+      <UniqueIdentifier>{ea9e8ae0-d5f4-4fa2-9068-af9eec5424aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic\music">
+      <UniqueIdentifier>{5902a67e-d3a0-410e-9155-41e5d163fd05}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmusic\sequence">
+      <UniqueIdentifier>{cbf26718-dbd4-4f1b-a578-865f9b640b88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\memory">
+      <UniqueIdentifier>{43c52704-5d77-4bcd-83ca-eb3e4dbdfb11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ods">
+      <UniqueIdentifier>{b150c089-df4e-4747-b01c-f5afe70b6bb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc">
+      <UniqueIdentifier>{89b00780-1d93-46d0-82ce-5324cee37aca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc\memory">
+      <UniqueIdentifier>{f743da0c-456f-470a-956c-0205b91d8e48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc\radmusic">
+      <UniqueIdentifier>{69dac632-9022-448c-9273-cfc18ec316f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc\ods">
+      <UniqueIdentifier>{19f24698-080c-4fac-bfc0-4999d8aaa034}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\pch\pch.cpp">
+      <Filter>src\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\framework\framework.cpp">
+      <Filter>src\radmusic\framework</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\schema\schema_util.cpp">
+      <Filter>src\radmusic\schema</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\resource\resource_manager.cpp">
+      <Filter>src\radmusic\resource</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_composition.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_engine.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_engine_state_fade.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_engine_state_steady.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_engine_state_stitch.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_engine_state_stopped.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\music\music_performance.cpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\sequence\sequence_player.cpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\sequence\sequence_region.cpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmusic\sequence\sequence_stream_graph.cpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\memory\memory.cpp">
+      <Filter>src\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ods\ods.cpp">
+      <Filter>src\ods</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ods\ods_codegen.cpp">
+      <Filter>src\ods</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ods\ods_memory.cpp">
+      <Filter>src\ods</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ods\ods_parser.cpp">
+      <Filter>src\ods</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ods\ods_util.cpp">
+      <Filter>src\ods</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\src\pch\pch.hpp">
+      <Filter>src\pch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\schema\schema.hpp">
+      <Filter>src\radmusic\schema</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\schema\schema_util.hpp">
+      <Filter>src\radmusic\schema</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\resource\resource_manager.hpp">
+      <Filter>src\radmusic\resource</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_composition.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_engine.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_engine_state_fade.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_engine_state_steady.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_engine_state_stitch.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_engine_state_stopped.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\music\music_performance.hpp">
+      <Filter>src\radmusic\music</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\sequence\sequence_player.hpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\sequence\sequence_region.hpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmusic\sequence\sequence_stream_graph.hpp">
+      <Filter>src\radmusic\sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\memory\memory.hpp">
+      <Filter>inc\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radmusic\radmusic.hpp">
+      <Filter>inc\radmusic</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radmusic\schema.hpp">
+      <Filter>inc\radmusic</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\ods\ods.hpp">
+      <Filter>inc\ods</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\ods\parser.hpp">
+      <Filter>inc\ods</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\releasenotes.txt" />
+  </ItemGroup>
+</Project>

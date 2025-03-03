@@ -1,0 +1,184 @@
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collision.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyser.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserdata.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserdatauid.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserevent.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserinfo.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalysertranslator.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisiondetector.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisiondisplay.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionmanager.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionobject.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionvolume.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\impulsebasedcollisionsolver.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\proximitydetection.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\subcollisiondetector.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\arraymath.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\dline2.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\impulselink.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\kalmann.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\largesymmetricmatrix.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsproperties.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\sbmatrix.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simconstraint.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simenvironment.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simmath.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstate.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstatearticulated.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstateflexible.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstatetarget.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simtarget.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simulatedobject.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simutility.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\skeletoninfo.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\symmatrix.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\tlist.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\trackerjointmodifier.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\trajectoryextrapolator.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\articulatedphysicsobject.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsjoint.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsobject.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\restingdetector.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\virtualcm.sbr
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\sim.bsc
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\vc120.pdb
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\vc120.idb
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\largesymmetricmatrix.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\kalmann.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\impulselink.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\dline2.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\arraymath.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\subcollisiondetector.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\proximitydetection.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\impulsebasedcollisionsolver.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionvolume.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionobject.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionmanager.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisiondisplay.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisiondetector.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalysertranslator.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserinfo.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserevent.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserdatauid.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyserdata.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collisionanalyser.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\collision.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsobject.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsjoint.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\articulatedphysicsobject.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\trajectoryextrapolator.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\trackerjointmodifier.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\tlist.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\symmatrix.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\skeletoninfo.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simutility.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simulatedobject.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simtarget.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstatetarget.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstateflexible.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstatearticulated.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simstate.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simmath.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simenvironment.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\simconstraint.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\sbmatrix.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\physicsproperties.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\virtualcm.obj
+g:\code\simpsons hit&run\game\libs\sim\build\win32\debug\restingdetector.obj
+g:\code\simpsons hit&run\game\libs\sim\lib\simwd.lib
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\arraymath.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\articulatedphysicsobject.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collision.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyser.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserdata.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserdatauid.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserevent.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserinfo.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalysertranslator.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisiondetector.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisiondisplay.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionmanager.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionobject.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionvolume.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\dline2.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\impulsebasedcollisionsolver.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\impulselink.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\kalmann.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\largesymmetricmatrix.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsjoint.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsobject.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsproperties.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\proximitydetection.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\restingdetector.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sbmatrix.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simconstraint.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simenvironment.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simmath.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstate.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstatearticulated.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstateflexible.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstatetarget.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simtarget.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simulatedobject.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simutility.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\skeletoninfo.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\subcollisiondetector.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\symmatrix.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\tlist.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\trackerjointmodifier.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\trajectoryextrapolator.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\virtualcm.obj
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\vc120.idb
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\vc120.pdb
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.bsc
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\arraymath.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\articulatedphysicsobject.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collision.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyser.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserdata.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserdatauid.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserevent.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalyserinfo.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionanalysertranslator.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisiondetector.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisiondisplay.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionmanager.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionobject.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\collisionvolume.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\dline2.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\impulsebasedcollisionsolver.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\impulselink.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\kalmann.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\largesymmetricmatrix.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsjoint.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsobject.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\physicsproperties.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\proximitydetection.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\restingdetector.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sbmatrix.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simconstraint.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simenvironment.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simmath.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstate.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstatearticulated.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstateflexible.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simstatetarget.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simtarget.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simulatedobject.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\simutility.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\skeletoninfo.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\subcollisiondetector.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\symmatrix.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\tlist.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\trackerjointmodifier.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\trajectoryextrapolator.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\virtualcm.sbr
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\bscmake.command.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\bscmake.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\bscmake.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\cl.command.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\cl.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\cl.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\lib-link.read.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\lib-link.write.1.tlog
+c:\ipworkingmain\simpsons\game\libs\sim\build\win32\debug\sim.tlog\lib.command.1.tlog

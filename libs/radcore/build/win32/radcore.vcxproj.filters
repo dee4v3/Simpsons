@@ -1,0 +1,590 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{b1c044b4-e57f-4952-b5bd-4801e7e32939}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="src\pch">
+      <UniqueIdentifier>{befd5c2c-7f36-422e-82f7-6dcc285d8985}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddebug">
+      <UniqueIdentifier>{3f215fdf-7c6e-4a2c-b6a6-0598e2f5abb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radobject">
+      <UniqueIdentifier>{d1cc7073-6eb6-4f70-be39-beeb043d0461}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddispatch">
+      <UniqueIdentifier>{d5931a3d-e83b-4792-b6c8-9385fe143a69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radtime">
+      <UniqueIdentifier>{511dfc8a-230a-4fa5-8e7c-9830383bf2f6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmemory">
+      <UniqueIdentifier>{0525feec-3bf9-401b-8ff2-4cf24e22c06a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radstring">
+      <UniqueIdentifier>{499cdc66-6079-41d8-b518-bcc7e15bb126}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radplatform">
+      <UniqueIdentifier>{0a644929-16e7-4fce-bfac-5129874cb3de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radobjectlist">
+      <UniqueIdentifier>{faf48caf-e079-4b68-a7b4-595e9383dc1a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddebugcommunication">
+      <UniqueIdentifier>{40021f25-1c6d-497b-8ad7-6904dfdfac18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddebugconsole">
+      <UniqueIdentifier>{ea60b093-ca11-481d-ad95-c470114d35d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radprotocols">
+      <UniqueIdentifier>{378d3041-4d0a-4b6a-a14f-961b010495d5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddebugwatch">
+      <UniqueIdentifier>{7d7fbe74-452e-40a4-a1f0-86f877987aa0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radremotecommand">
+      <UniqueIdentifier>{c6dc4c78-3439-4e9e-8679-6d41bb46c49f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radcontroller">
+      <UniqueIdentifier>{a48d8da7-90ef-4bfd-9e3d-1e6c57ab4c78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radfile">
+      <UniqueIdentifier>{0f9b12b4-eb5d-4757-bfa4-a39efea7bf20}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radfile\common">
+      <UniqueIdentifier>{75dad3e1-72fe-4345-b36e-d7f2437e9c6f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radfile\win">
+      <UniqueIdentifier>{4d239cd3-df4b-46e3-89b6-39fbbe389f1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radthread">
+      <UniqueIdentifier>{d1572e19-3bf2-4d87-99a9-9062d78a8be0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rad1394">
+      <UniqueIdentifier>{ad6e9f8a-9465-4c49-9f81-07a8ebd27737}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rad1394\win32lib">
+      <UniqueIdentifier>{30b7dd43-d360-493b-8f5c-038008380006}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radobjectbtree">
+      <UniqueIdentifier>{6d52c143-b204-4bef-8dd3-6e9c88fe996e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radstacktrace">
+      <UniqueIdentifier>{f1536838-9167-4b83-87c8-89ac71c81c53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radstacktrace\win32">
+      <UniqueIdentifier>{23ed9bb8-1c3a-44c6-9fc5-92e6f20bccde}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\raddebugfileserver">
+      <UniqueIdentifier>{fbc30fc4-ceea-4fed-b1dc-c5a36b443a6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radstats">
+      <UniqueIdentifier>{b98b8a39-2c7b-4de9-ae8e-fb39903f21b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radtextdisplay">
+      <UniqueIdentifier>{221d378c-6e9b-4265-a6f4-7d3f78c4ac52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radmemorymonitor">
+      <UniqueIdentifier>{8c7556be-66f2-40fb-a255-723a477bb9b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radprofiler">
+      <UniqueIdentifier>{067b2f7e-e4a1-4f41-9718-e5922db14ac4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\radkey">
+      <UniqueIdentifier>{260a24ea-c16e-4e81-ba60-5463dfe4e2d9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="inc">
+      <UniqueIdentifier>{b65276f1-c6c1-4c87-9a7f-76f59afb64b6}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\pch\pch.cpp">
+      <Filter>src\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebug\debug.cpp">
+      <Filter>src\raddebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobject\object.cpp">
+      <Filter>src\radobject</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddispatch\dispatcher.cpp">
+      <Filter>src\raddispatch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radtime\stopwatch.cpp">
+      <Filter>src\radtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radtime\time.cpp">
+      <Filter>src\radtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\align.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\binallocator.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\dlheap.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\externalmemoryheap.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\externalmemoryobject.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\memorymanager.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\memoryobject.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\memorypool.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\memoryspacewin32.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\platalloc.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\staticheap.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\trackingheap.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemory\twowayallocator.cpp">
+      <Filter>src\radmemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radstring\string.cpp">
+      <Filter>src\radstring</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radplatform\platform.cpp">
+      <Filter>src\radplatform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectlist\dynamicarray.cpp">
+      <Filter>src\radobjectlist</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectlist\objectlist.cpp">
+      <Filter>src\radobjectlist</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectlist\weakcallbackwrapper.cpp">
+      <Filter>src\radobjectlist</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectlist\weakinterfacewrapper.cpp">
+      <Filter>src\radobjectlist</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\host.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\host1394socket.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\hostchannel.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\hosthiosocket.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\targetconnection.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\targetsocketchannel.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugcommunication\targetx.cpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugconsole\consoleclient.cpp">
+      <Filter>src\raddebugconsole</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugwatch\watchclient.cpp">
+      <Filter>src\raddebugwatch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radremotecommand\functionlist.cpp">
+      <Filter>src\radremotecommand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radremotecommand\remotecommandserver.cpp">
+      <Filter>src\radremotecommand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radremotecommand\remotecommandtarget.cpp">
+      <Filter>src\radremotecommand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radcontroller\directinputcontroller.cpp">
+      <Filter>src\radcontroller</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\cementer.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\drive.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\drivethread.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\file.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\filecache.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\filesystem.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\instancedrive.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\platformdrives.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\radfile.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\remotedrive.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\common\requests.cpp">
+      <Filter>src\radfile\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radfile\win32\win32drive.cpp">
+      <Filter>src\radfile\win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radthread\mutex.cpp">
+      <Filter>src\radthread</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radthread\semaphore.cpp">
+      <Filter>src\radthread</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radthread\system.cpp">
+      <Filter>src\radthread</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radthread\thread.cpp">
+      <Filter>src\radthread</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\rad1394\win32lib\rad1394master.cpp">
+      <Filter>src\rad1394\win32lib</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectbtree\objectavltree.cpp">
+      <Filter>src\radobjectbtree</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radobjectbtree\objectbtree.cpp">
+      <Filter>src\radobjectbtree</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radstacktrace\win32\stacktrace.cpp">
+      <Filter>src\radstacktrace\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\raddebugfileserver\fileserver.cpp">
+      <Filter>src\raddebugfileserver</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radstats\simplestat.cpp">
+      <Filter>src\radstats</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radstats\statmanager.cpp">
+      <Filter>src\radstats</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radtextdisplay\textdisplay.cpp">
+      <Filter>src\radtextdisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemorymonitor\memmonitorclient.cpp">
+      <Filter>src\radmemorymonitor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radmemorymonitor\memmonitorclienthelp.cpp">
+      <Filter>src\radmemorymonitor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radprofiler\profiler.cpp">
+      <Filter>src\radprofiler</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radprofiler\profiler2.cpp">
+      <Filter>src\radprofiler</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radprofiler\profilesample.cpp">
+      <Filter>src\radprofiler</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\radkey\radkey.cpp">
+      <Filter>src\radkey</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\src\pch\pch.hpp">
+      <Filter>src\pch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddispatch\dispatcher.hpp">
+      <Filter>src\raddispatch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radtime\stopwatch.hpp">
+      <Filter>src\radtime</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radtime\time.hpp">
+      <Filter>src\radtime</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\binallocator.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\externalmemoryheap.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\externalmemoryobject.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\memory.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\memoryspacewin32.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\platalloc.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\staticheap.h">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\trackingheap.h">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemory\twowayallocator.hpp">
+      <Filter>src\radmemory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\1394shared.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\dcmp.h">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\deci2x.h">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\decitypes.h">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\hioshared.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\host.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\host1394socket.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\hostchannel.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\hosthiosocket.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\netmp.h">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\protocol.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\socket.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\targetconnection.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\targetdecichannel.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\targetsocketchannel.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugcommunication\targetx.hpp">
+      <Filter>src\raddebugcommunication</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugconsole\consoleclient.hpp">
+      <Filter>src\raddebugconsole</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprotocols\debugconsoleprotocol.hpp">
+      <Filter>src\radprotocols</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprotocols\debugwatchprotocol.hpp">
+      <Filter>src\radprotocols</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprotocols\fileprotocol.hpp">
+      <Filter>src\radprotocols</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprotocols\memorymonitorprotocol.hpp">
+      <Filter>src\radprotocols</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprotocols\remotecommandprotocol.hpp">
+      <Filter>src\radprotocols</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugwatch\watchclient.hpp">
+      <Filter>src\raddebugwatch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radremotecommand\remotecommand.hpp">
+      <Filter>src\radremotecommand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\cementLibrary.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\cementer.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\drive.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\drivethread.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\file.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\filecache.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\filesystem.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\instancedrive.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\platformdrives.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\remotedrive.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\requests.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\common\saferefobject.hpp">
+      <Filter>src\radfile\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radfile\win32\win32drive.hpp">
+      <Filter>src\radfile\win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radthread\mutex.hpp">
+      <Filter>src\radthread</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radthread\semaphore.hpp">
+      <Filter>src\radthread</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radthread\system.hpp">
+      <Filter>src\radthread</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radthread\thread.hpp">
+      <Filter>src\radthread</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\rad1394\win32lib\rad1394master.hpp">
+      <Filter>src\rad1394\win32lib</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radobjectbtree\objectavltree.hpp">
+      <Filter>src\radobjectbtree</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radobjectbtree\objectbtree.hpp">
+      <Filter>src\radobjectbtree</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\raddebugfileserver\fileserver.hpp">
+      <Filter>src\raddebugfileserver</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radstats\simplestat.hpp">
+      <Filter>src\radstats</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radstats\statmanager.hpp">
+      <Filter>src\radstats</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radtextdisplay\font.hpp">
+      <Filter>src\radtextdisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radtextdisplay\textdisplay.hpp">
+      <Filter>src\radtextdisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radmemorymonitor\memmonitorclient.hpp">
+      <Filter>src\radmemorymonitor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprofiler\profiler.hpp">
+      <Filter>src\radprofiler</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\radprofiler\profilesample.hpp">
+      <Filter>src\radprofiler</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\directinputcontroller.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\rad1394.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radcontroller.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddebug.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddebugcommunication.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddebugconsole.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddebugfileserver.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddebugwatch.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\raddispatch.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radfile.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radkey.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radlinkedclass.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radmemory.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radmemorymonitor.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radobject.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radobjectbtree.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radobjectlist.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radoptions.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radplatform.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radprofiler.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radremotecommand.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radstacktrace.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radstats.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radstring.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radtextdisplay.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radthread.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\inc\radtime.hpp">
+      <Filter>inc</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\releasenotes.txt" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+﻿C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1126,5): warning MSB4211: The property "GetTargetPathDependsOn" is being set to a value for the first time, but it was already consumed at "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\amd64\Microsoft.Common.CurrentVersion.targets (2243,5)".
+  png.c
+  pngerror.c
+  pngget.c
+  pngmem.c
+  pngpread.c
+  pngread.c
+  pngrio.c
+  pngrtran.c
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\png.c(341,4): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngpread.c(97,26): warning C4267: '+=': conversion from 'size_t' to 'png_byte', possible loss of data
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngrtran.c(1040,7): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  pngrutil.c
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngrutil.c(1400,7): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  pngset.c
+  pngtrans.c
+  pngwio.c
+  pngwrite.c
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngwrite.c(239,11): warning C4996: 'gmtime': This function or variable may be unsafe. Consider using gmtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  pngwtran.c
+  pngwutil.c
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngwutil.c(617,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\lib\libpng\pngwutil.c(760,7): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  Generating Code...
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1557,5): warning MSB8012: TargetPath(C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\build\win32\obj\libpng\Debug\libpng.lib) does not match the Library's OutputFile property value (C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\build\lib\pngwd.lib). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1559,5): warning MSB8012: TargetName(libpng) does not match the Library's OutputFile property value (pngwd). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Lib.OutputFile).
+  libpng.vcxproj -> C:\ipworkingmain\Simpsons Hit&Run\game\libs\pure3d\build\win32\obj\libpng\Debug\libpng.lib
