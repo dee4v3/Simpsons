@@ -31,9 +31,9 @@ static pddiBaseShader* AllocLayeredShader ( pddiRenderContext* c, const char* na
 static pddiBaseShader* AllocLayeredLMapShader ( pddiRenderContext* c, const char* name, const char* aux)  { return new d3dLayeredLMapShader ( (d3dContext*)c); }
 static pddiBaseShader* AllocToonVertexShader       ( pddiRenderContext* c, const char* name, const char* aux)  { return new d3dHKToonShader       ( (d3dContext*)c); }
 
-void d3dShaderSetup(LPDIRECT3D8 d3d)
+void d3dShaderSetup(LPDIRECT3D9 d3d)
 {
-    D3DCAPS8 caps;
+    D3DCAPS9 caps;
     d3d->GetDeviceCaps(D3DADAPTER_DEFAULT ,D3DDEVTYPE_HAL,&caps);
 
     pddiBaseShader::InstallShader("error",                 AllocErrorShader, NULL);

@@ -9,33 +9,110 @@
 #include "util.hpp"
 #include "direct3d.hpp"
 #include "../base/debug.hpp"
+#include <stdio.h>
+#include <string.h>
+
+//-------------------------------------------------------------------
+// Names for the Direct3D 9 error codes. The original printed them with
+// D3DXGetErrorString; the system message table that FormatMessage reads has
+// no text for them.
+#define D3D_ERROR_NAME(code) { code, #code }
+
+static const struct
+{
+    HRESULT code;
+    const char* name;
+} d3dErrorNames[] =
+{
+    D3D_ERROR_NAME(D3DERR_WRONGTEXTUREFORMAT),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDCOLOROPERATION),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDCOLORARG),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDALPHAOPERATION),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDALPHAARG),
+    D3D_ERROR_NAME(D3DERR_TOOMANYOPERATIONS),
+    D3D_ERROR_NAME(D3DERR_CONFLICTINGTEXTUREFILTER),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDFACTORVALUE),
+    D3D_ERROR_NAME(D3DERR_CONFLICTINGRENDERSTATE),
+    D3D_ERROR_NAME(D3DERR_UNSUPPORTEDTEXTUREFILTER),
+    D3D_ERROR_NAME(D3DERR_CONFLICTINGTEXTUREPALETTE),
+    D3D_ERROR_NAME(D3DERR_DRIVERINTERNALERROR),
+    D3D_ERROR_NAME(D3DERR_NOTFOUND),
+    D3D_ERROR_NAME(D3DERR_MOREDATA),
+    D3D_ERROR_NAME(D3DERR_DEVICELOST),
+    D3D_ERROR_NAME(D3DERR_DEVICENOTRESET),
+    D3D_ERROR_NAME(D3DERR_NOTAVAILABLE),
+    D3D_ERROR_NAME(D3DERR_OUTOFVIDEOMEMORY),
+    D3D_ERROR_NAME(D3DERR_INVALIDDEVICE),
+    D3D_ERROR_NAME(D3DERR_INVALIDCALL),
+    D3D_ERROR_NAME(D3DERR_DRIVERINVALIDCALL),
+    D3D_ERROR_NAME(D3DERR_WASSTILLDRAWING),
+};
+
+#undef D3D_ERROR_NAME
+
+// Writes a description of res into text: the D3DERR_ name, else the system
+// message (E_OUTOFMEMORY and other system codes), else "Unknown error"
+static void GetErrorText(HRESULT res, char* text, int textSize)
+{
+    const int nameCount = (int)(sizeof(d3dErrorNames) / sizeof(d3dErrorNames[0]));
+    for (int i = 0; i < nameCount; i++)
+    {
+        if (d3dErrorNames[i].code == res)
+        {
+            strncpy_s(text, textSize, d3dErrorNames[i].name, _TRUNCATE);
+            return;
+        }
+    }
+
+    DWORD length = FormatMessageA(
+        FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        NULL,
+        res,
+        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        text,
+        textSize,
+        NULL
+    );
+
+    if (length == 0)
+    {
+        strncpy_s(text, textSize, "Unknown error", _TRUNCATE);
+        return;
+    }
+
+    // System messages end with a line break
+    while ((length > 0) && ((text[length - 1] == '\n') || (text[length - 1] == '\r')))
+    {
+        text[--length] = '\0';
+    }
+}
 
 void DDVERIFY(HRESULT res)
 {
-    if(res == D3D_OK)
+    if (res == D3D_OK)
     {
         return;
     }
 
     char errStr[256];
-    D3DXGetErrorString(res, errStr, 256);
+    GetErrorText(res, errStr, sizeof(errStr));
 
     char errBuf[512];
-    wsprintf(errBuf, "%s\nCode: %d, facility: %d, severity: %d",
-        errStr, HRESULT_CODE(res), HRESULT_FACILITY(res), HRESULT_SEVERITY(res));
+    _snprintf_s(errBuf, sizeof(errBuf), _TRUNCATE, "%s (0x%08lX)\nCode: %d, facility: %d, severity: %d",
+        errStr, (unsigned long)res, HRESULT_CODE(res), HRESULT_FACILITY(res), HRESULT_SEVERITY(res));
 
     OutputDebugString(errBuf);
     OutputDebugString("\n");
 
-     int result = MessageBox(NULL, errBuf, "DirectX Error", MB_RETRYCANCEL | MB_ICONERROR);
-     if(result == IDCANCEL)
-     {
-         exit(-10);
-     }
-     else
-     {
-         __asm int 3
-     }
+    int result = MessageBox(NULL, errBuf, "DirectX Error", MB_RETRYCANCEL | MB_ICONERROR);
+    if (result == IDCANCEL)
+    {
+        exit(-10);
+    }
+    else
+    {
+        __asm int 3
+    }
 }
 
 void BaseFillLockInfo(D3DFORMAT format, pddiLockInfo* lockInfo)

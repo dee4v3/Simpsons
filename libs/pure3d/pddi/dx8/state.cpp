@@ -65,7 +65,7 @@ D3DSHADEMODE d3dState::shadeTable[2] =
         D3DSHADE_GOURAUD
 };
 
-d3dState::d3dState(d3dContext* c, LPDIRECT3DDEVICE8 device)
+d3dState::d3dState(d3dContext* c, LPDIRECT3DDEVICE9 device)
 {
     context = c;
 
@@ -112,7 +112,7 @@ void d3dState::SetDefault(void)
     textureFactor = 0;
     alphaRef = 0;
 
-    pixelShader = true;
+    pixelShader = NULL;
 
     envMat[0] = 1.0f;
     envMat[1] = 0.0f;
@@ -138,14 +138,14 @@ void d3dState::LoadAll(void)
             d3d->SetTexture(i, NULL);
         }
 
-        d3d->SetTextureStageState(i, D3DTSS_MINFILTER, filterTable[filter[i]].minFilter);
-        d3d->SetTextureStageState(i, D3DTSS_MAGFILTER, filterTable[filter[i]].magFilter);
-        d3d->SetTextureStageState(i, D3DTSS_MIPFILTER, filterTable[filter[i]].mipFilter);
-        d3d->SetTextureStageState(i, D3DTSS_TEXCOORDINDEX, i);
-        d3d->SetTextureStageState(i, D3DTSS_ADDRESSU, uvTable[uvMode[i]]);
-        d3d->SetTextureStageState(i, D3DTSS_ADDRESSV, uvTable[uvMode[i]]);
-        d3d->SetTextureStageState(i, D3DTSS_ADDRESSW, uvTable[uvMode[i]]);
+        d3d->SetSamplerState(i, D3DSAMP_MINFILTER, filterTable[filter[i]].minFilter);
+        d3d->SetSamplerState(i, D3DSAMP_MAGFILTER, filterTable[filter[i]].magFilter);
+        d3d->SetSamplerState(i, D3DSAMP_MIPFILTER, filterTable[filter[i]].mipFilter);
+        d3d->SetSamplerState(i, D3DSAMP_ADDRESSU, uvTable[uvMode[i]]);
+        d3d->SetSamplerState(i, D3DSAMP_ADDRESSV, uvTable[uvMode[i]]);
+        d3d->SetSamplerState(i, D3DSAMP_ADDRESSW, uvTable[uvMode[i]]);
 
+        d3d->SetTextureStageState(i, D3DTSS_TEXCOORDINDEX, i);
         d3d->SetTextureStageState(i, D3DTSS_COLORARG1, colourArg1[i]);
         d3d->SetTextureStageState(i, D3DTSS_COLOROP,   colourOp[i]);
         d3d->SetTextureStageState(i, D3DTSS_COLORARG2, colourArg2[i]);

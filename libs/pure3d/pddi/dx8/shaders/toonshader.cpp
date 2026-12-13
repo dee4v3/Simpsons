@@ -45,15 +45,15 @@ const float TOON_CUBE_MAP_RESOLUTION=256.0f;
 pddiShadeIntTable d3dToonShader::intTable[] =
 {
     PDDID3D_STDSHADERPARAM_INT,
-    {PDDI_SP_ALPHATEST , SHADE_INT(EnableAlphaTest)},
-    {PDDI_SP_ALPHACOMPARE , SHADE_INT(SetAlphaCompare)},
-    {PDDI_SP_TOONSTYLE, SHADE_INT(SetToonStyle)},
+    {PDDI_SP_ALPHATEST , SHADE_INT(&d3dShader::EnableAlphaTest)},
+    {PDDI_SP_ALPHACOMPARE , SHADE_INT(&d3dShader::SetAlphaCompare)},
+    {PDDI_SP_TOONSTYLE, SHADE_INT(&d3dToonShader::SetToonStyle)},
     {PDDI_SP_NULL, NULL}
 };
 
 pddiShadeColourTable d3dToonShader::colourTable[] = 
 {
-    {PDDI_SP_DIFFUSE  , SHADE_COLOUR(SetDiffuse)},
+    {PDDI_SP_DIFFUSE  , SHADE_COLOUR(&d3dShader::SetDiffuse)},
     {PDDI_SP_NULL , NULL}
 };
 
@@ -68,10 +68,10 @@ d3dToonShader::d3dToonShader(d3dContext* c) :
     normalMap(NULL)
 {
     //test for device caps
-    LPDIRECT3DDEVICE8 d3d = context->GetDisplay()->GetD3DDevice();
+    LPDIRECT3DDEVICE9 d3d = context->GetDisplay()->GetD3DDevice();
 
     // check we have the stuff we need
-    D3DCAPS8 pCaps;
+    D3DCAPS9 pCaps;
     d3d->GetDeviceCaps(&pCaps);
     PDDIASSERT((pCaps.TextureOpCaps & D3DTEXOPCAPS_DOTPRODUCT3) && ( pCaps.TextureCaps & D3DPTEXTURECAPS_CUBEMAP ));
 
@@ -284,16 +284,16 @@ void d3dToonShader::CreateNormalMap()
     HRESULT d3dok;
     int i,j;
     
-    LPDIRECT3DTEXTURE8 d3dNormalMap;       //this is used to do perspective correction for sillhouettes
+    LPDIRECT3DTEXTURE9 d3dNormalMap;       //this is used to do perspective correction for sillhouettes
 
     if (normalMap)
         normalMap->Release();
     
-    LPDIRECT3DDEVICE8 d3d = context->GetDisplay()->GetD3DDevice();
+    LPDIRECT3DDEVICE9 d3d = context->GetDisplay()->GetD3DDevice();
     
     // get format of back buffer
-    IDirect3DSurface8* pBackBuffer = NULL;
-    d3dok = d3d->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    IDirect3DSurface9* pBackBuffer = NULL;
+    d3dok = d3d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
     if (d3dok != D3D_OK)
         return;
     pBackBuffer->GetDesc(&descBack);
@@ -301,7 +301,7 @@ void d3dToonShader::CreateNormalMap()
     
     //create the normalMap- 128x128 grid of interpolated normals, with origin at <0,0,-1>.
 
-    d3dok = d3d->CreateTexture((unsigned int)TOON_CUBE_MAP_RESOLUTION, (unsigned int) TOON_CUBE_MAP_RESOLUTION, 1, NULL, descBack.Format, D3DPOOL_MANAGED, &d3dNormalMap);
+    d3dok = d3d->CreateTexture((unsigned int)TOON_CUBE_MAP_RESOLUTION, (unsigned int) TOON_CUBE_MAP_RESOLUTION, 1, NULL, descBack.Format, D3DPOOL_MANAGED, &d3dNormalMap, 0);
     d3dok = d3dNormalMap->LockRect(0, &d3dlr, NULL, NULL);
     PDDIASSERT(d3dok == D3D_OK);
     DWORD* pPixel = (DWORD*)d3dlr.pBits;
@@ -334,7 +334,7 @@ void d3dToonShader::CreateNormalMap()
 //and transforms them into an XYZ vector
 void d3dToonShader::CreateCubeMap()
 {
-    LPDIRECT3DCUBETEXTURE8 d3dCubeMap;     //this is used to do an edge-detection hack
+    LPDIRECT3DCUBETEXTURE9 d3dCubeMap;     //this is used to do an edge-detection hack
     if (cubeMap)
         cubeMap->Release();
 
@@ -343,19 +343,19 @@ void d3dToonShader::CreateCubeMap()
     D3DSURFACE_DESC descBack;
     HRESULT d3dok;
 
-    LPDIRECT3DDEVICE8 d3d = context->GetDisplay()->GetD3DDevice();
+    LPDIRECT3DDEVICE9 d3d = context->GetDisplay()->GetD3DDevice();
     
     // get format of back buffer
-    IDirect3DSurface8* pBackBuffer = NULL;
+    IDirect3DSurface9* pBackBuffer = NULL;
     
-    d3dok = d3d->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    d3dok = d3d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
     if (d3dok != D3D_OK)
         return;
     pBackBuffer->GetDesc(&descBack);
     pBackBuffer->Release();
     
     //need to allocate from managed rather than default pool so that we can lock it for writing
-    d3dok = d3d->CreateCubeTexture((unsigned int)TOON_CUBE_MAP_RESOLUTION, 1, NULL, descBack.Format, D3DPOOL_MANAGED, &d3dCubeMap);
+    d3dok = d3d->CreateCubeTexture((unsigned int)TOON_CUBE_MAP_RESOLUTION, 1, NULL, descBack.Format, D3DPOOL_MANAGED, &d3dCubeMap, 0);
     PDDIASSERT(d3dok == D3D_OK);
     
     // For each world space coord from <0,0,0> to <1,1,1>,
