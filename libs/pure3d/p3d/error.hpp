@@ -7,8 +7,8 @@
 #define _ERROR_HPP
 // Pure3D error logging and debugging support
 
-#include <p3d/buildconfig.hpp>
-#include <p3d/p3dtypes.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\buildconfig.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\p3dtypes.hpp>
 
 
 #include <raddebug.hpp>

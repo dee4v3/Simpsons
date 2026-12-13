@@ -6,7 +6,7 @@
 #ifndef _T_PURE3D_ARRAY_HPP_
 #define _T_PURE3D_ARRAY_HPP_
 
-#include <p3d/error.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\error.hpp>
 
 //
 // tArray: A simple semi-fixed size array, with size and bound checking 

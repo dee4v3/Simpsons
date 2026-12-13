@@ -1,7 +1,7 @@
 #ifndef __SWAP_ARRAY_H__
 #define __SWAP_ARRAY_H__
 
-#include <p3d/p3dtypes.hpp>
+#include <p3dtypes.hpp>
 
 #ifndef TOOLS
 //#include "../../memory/srrmemory.h"

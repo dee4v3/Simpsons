@@ -6,9 +6,9 @@
 #ifndef _P3DTYPES_H
 #define _P3DTYPES_H
 
-#include <p3d/buildconfig.hpp>
-#include <p3d/plat_types.hpp>
-#include <radmath/radmath.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\buildconfig.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\plat_types.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\radmath.hpp>
 #include <pddi/pdditype.hpp>
 #include <radkey.hpp>
 

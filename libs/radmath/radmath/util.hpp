@@ -6,7 +6,7 @@
 #ifndef _RADMATH_UTIL_HPP
 #define _RADMATH_UTIL_HPP
 
-#include <radmath/buildconfig.hpp>
+#include <radmath\buildconfig.hpp>
 #include <math.h>
 #include <float.h>
      

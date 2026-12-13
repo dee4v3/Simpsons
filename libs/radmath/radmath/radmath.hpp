@@ -36,15 +36,15 @@ namespace RadicalMathLibrary
     class SplineCurve;
 }
 
-#include <radmath/buildconfig.hpp>
-#include <radmath/util.hpp>
-#include <radmath/trig.hpp>
-#include <radmath/quaternion.hpp>
-#include <radmath/vector.hpp>
-#include <radmath/matrix.hpp>
-#include <radmath/geometry.hpp>
-#include <radmath/random.hpp>
-#include <radmath/spline.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\buildconfig.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\util.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\trig.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\quaternion.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\vector.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\matrix.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\geometry.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\random.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\spline.hpp>
 
 namespace rmt = RadicalMathLibrary;
 

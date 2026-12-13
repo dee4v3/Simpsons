@@ -21,6 +21,7 @@
     <SccLocalPath>..\..</SccLocalPath>
     <SccProvider>MSSCCI:Perforce SCM</SccProvider>
     <ProjectGuid>{86DA78E6-9FC4-40B7-9E55-390903F2A144}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
@@ -66,8 +67,9 @@
     <IntDir>.\obj\Pure3D\Tune\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>.\obj\Pure3D\Release\</OutDir>
+    <OutDir>C:\ipworkingmain\Simpsons\game\libs\pure3d\build\lib\</OutDir>
     <IntDir>.\obj\Pure3D\Release\</IntDir>
+    <TargetName>pure3dwr</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -126,7 +128,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
-      <AdditionalIncludeDirectories>../../..;../../../radcontent/inc;../..;../../lib/libpng;../../lib/zlib;../../../ftech/radcore/inc;../../../radcore/inc;../../../radmath;../../../radcontent\inc;../../../../code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../..;../../../radcontent/inc;../..;../../lib/libpng;../../lib/zlib;../../../ftech/radcore/inc;../../../radcore/inc;../../../radmath;../../../radcontent\inc;../../../../code;C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\;C:\ipworkingmain\Simpsons\game\libs\radcore\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_LIB;WIN32;PNG_USER_MEM_SUPPORTED;RAD_RELEASE;RAD_PC;RAD_WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>

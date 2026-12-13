@@ -255,9 +255,9 @@ class Console : public LoadingManager::ProcessRequestsCallback
         IRadFile* mLogFile;
 
         //internal functions for parsing the string
-        char* SkipWhiteSpace( const char* string );
+        const char* SkipWhiteSpace( const char* string );
         bool FoundComment( char** stringPtr );
-        char* FindTokenEnd( const char* string );
+        const char* FindTokenEnd( const char* string );
         char* GetNextToken( char** stringPtr, char* tokenBuffer );
         bool ReadToken( char** stringPtr, const char* requiredToken );
 

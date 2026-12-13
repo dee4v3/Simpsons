@@ -275,7 +275,8 @@ void radFileSystem::ProcessFileName
     // 
     const char* fname;
     unsigned int length = 0;
-    char* p = strchr( pFileName, ':' );
+	char* ppFileName = (char*)pFileName;
+    char* p = strchr( ppFileName, ':' );
     if( simpleName==false && p != NULL )
     {
         length = (unsigned int) p - (unsigned int) pFileName + 1;
