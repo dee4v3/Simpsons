@@ -177,6 +177,7 @@ void d3dPrimStream::Flush()
         return;
     }
 
+    bool openedScene = context->BeginDrawScene();
     for(int i = 0; i < shader->GetPasses(); i++)
     {
         shader->SetMaterial(i);
@@ -194,6 +195,7 @@ void d3dPrimStream::Flush()
 #endif
 
     }
+    context->EndDrawScene(openedScene);
 
     NextBuffer();
     expected -= nVertex;

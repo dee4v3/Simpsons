@@ -112,6 +112,28 @@ public:
     void AddVertexProgram( const char* name );
     d3dPrimStream* GetStream(void) {return stream;}
 
+    // DX9 rejects draw calls outside BeginScene/EndScene (D3DERR_INVALIDCALL);
+    // DX8 accepted them. The game draws outside BeginFrame/EndFrame in places
+    // (FMVPlayer::FadeScreen before and between movies), so such a draw gets a
+    // scene of its own. Returns true if it opened one: pass that to EndDrawScene.
+    bool BeginDrawScene(void)
+    {
+        if (state.inFrame)
+        {
+            return false;
+        }
+        d3d->BeginScene();
+        return true;
+    }
+
+    void EndDrawScene(bool openedScene)
+    {
+        if (openedScene)
+        {
+            d3d->EndScene();
+        }
+    }
+
     void PickVSLights(int*);
     void UploadLights(void);
     void LoadSkinConstants(pddiShader*);

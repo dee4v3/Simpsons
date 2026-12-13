@@ -546,6 +546,7 @@ void d3dPrimBuffer::Display()
     // DX9 binds the vertex declaration separately from the vertex shader
     // (in DX8 it was part of the shader handle), so set both
     vertexProgram->Bind(d3d);
+    bool openedScene = context->BeginDrawScene();
 
     if(nIndex > 0)
     {
@@ -562,6 +563,7 @@ void d3dPrimBuffer::Display()
         HRESULT res = d3d->DrawPrimitive(primitiveType, 0, VertsToPrims(primTypePDDI, maxVertex));
         DDVERIFY(res);
     }
+    context->EndDrawScene(openedScene);
 
 #ifdef PDDI_TRACK_STATS
 //   if(!supressPrimTally)
