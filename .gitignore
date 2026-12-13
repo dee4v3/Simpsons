@@ -4,7 +4,25 @@
 
 /.vscode
 /.vscode
-/build
+# Game build folder: track only the solution, project and resource files
+/build/*
+!/build/win32/
+/build/win32/*
+!/build/win32/SRR2.sln
+!/build/win32/SRR2.vcxproj
+!/build/win32/SRR2.vcxproj.filters
+!/build/win32/SRR2.rc
+!/build/win32/resource.h
+!/build/win32/Simpsons.ico
 /cd
 /exportart
 /exportartlibrary
+
+# Library output of Release|Win32 builds: the intermediate folders and the
+# libraries they produce (other configurations' prebuilt libraries stay tracked)
+/libs/*/build/win32/[Rr]elease/
+/libs/pure3d/build/win32/obj/*/[Rr]elease/
+/libs/radmath/build/win32/obj/[Rr]elease/
+/libs/*/lib/*wr.lib
+/libs/pure3d/build/lib/*wr.lib
+/libs/pure3d/build/lib/*wr.pdb
