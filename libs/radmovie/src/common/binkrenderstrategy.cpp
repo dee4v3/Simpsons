@@ -334,6 +334,14 @@ bool radMovieRenderStrategyBink::Render( void )
     p3d::pddi->SetProjectionMode(PDDI_PROJECTION_ORTHOGRAPHIC); //PDDI_PROJECTION_DEVICE
     #endif
     p3d::pddi->SetCullMode(PDDI_CULL_NONE);
+    // Movies are 2D fullscreen quads drawn on PresentationSlot, which does not
+    // clear the depth buffer (SetBeginView(false)). With DX9 MSAA
+    // (D3DSWAPEFFECT_DISCARD) or after a device Reset, the depth buffer
+    // contents are undefined/zeroed, so leaving depth testing on can Z-cull
+    // the entire movie. PopState(PDDI_STATE_ALL) below restores these.
+    p3d::pddi->EnableZBuffer(false);
+    p3d::pddi->SetZWrite(false);
+    p3d::pddi->EnableFog(false);
     
     #ifdef RAD_WIN32
     if( m_MovieWidth > 0 && m_MovieHeight > 0 )

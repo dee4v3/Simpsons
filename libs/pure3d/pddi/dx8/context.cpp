@@ -690,16 +690,22 @@ bool d3dContext::Init(void)
 }
 
 //-------------------------------------------------------------------
-void d3dContext::BeginFrame()
+void d3dContext::SyncAfterReset(void)
 {
     if(display->HasReset())
     {
         id++; // tell objects that the D3D context is new
+        pddiBaseShader::ClearCurrentShader();
         DefaultD3DState();
         d3dstate->SetDefault();
         SyncState(PDDI_STATE_ALL);
         vertprogs->Reset();
     }
+}
+
+void d3dContext::BeginFrame()
+{
+    SyncAfterReset();
 
     pddiBaseContext::BeginFrame();
     d3d->BeginScene();

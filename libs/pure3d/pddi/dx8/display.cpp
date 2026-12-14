@@ -541,7 +541,7 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
         }*/
 
         reset = true;
-        forceInit = true;
+        forceInit = false;
     }
     else
     {
@@ -647,16 +647,17 @@ bool d3dDisplay::HasReset(void)
         InitDisplay(&displayInit);
 
     forceInit = false;
-    return reset;
+    bool wasReset = reset;
+    reset = false;
+    return wasReset;
 }
 
 //------------------------------------------------------------------------
 void d3dDisplay::SwapBuffers(void)
 {
-    reset = false;
     HRESULT hr = d3dDevice->Present(0,0,0,0);
 
-    if(hr != D3D_OK)
+    if(hr == D3DERR_DEVICELOST || hr == D3DERR_DEVICENOTRESET)
     {
         hr = d3dDevice->TestCooperativeLevel();
         while (hr != D3D_OK)
