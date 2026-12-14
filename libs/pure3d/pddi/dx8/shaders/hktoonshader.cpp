@@ -86,7 +86,10 @@ void d3dHKToonShader::SetPass(int pass)
     d3d->SetTextureCombine( 0, D3DTOP_MODULATE, D3DTA_TFACTOR, D3DTA_TEXTURE );
 	d3d->SetTextureCombineResult( 0, D3DTA_TEMP );
 
-    d3d->SetTextureCombine( 1, D3DTOP_ADD, D3DTA_DIFFUSE, D3DTA_TEXTURE );
+    // Keep toon colour add on RGB, but preserve diffuse alpha (PDDI_SP_EMISSIVEALPHA)
+    // instead of adding the opaque toon-ramp texture alpha (which clamped alpha to 1.0).
+    d3d->SetTextureColourCombine( 1, D3DTOP_ADD, D3DTA_DIFFUSE, D3DTA_TEXTURE );
+    d3d->SetTextureAlphaCombine1( 1, D3DTOP_SELECTARG1, D3DTA_DIFFUSE );
 	d3d->SetTextureCombine( 2, D3DTOP_MODULATE, D3DTA_CURRENT, D3DTA_TEMP );
 #endif
 
