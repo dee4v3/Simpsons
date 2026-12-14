@@ -84,12 +84,13 @@ void radSoundHalVoiceWin::SetBuffer( IRadSoundHalBuffer * pIRadSoundHalBuffer )
 {
     Stop( );
 
+    bool wasPositional = ( m_xIDirectSound3dBuffer != NULL );
     m_xIDirectSoundBuffer = NULL;
     m_xIDirectSound3dBuffer = NULL;
     if( m_pBufferData != NULL )
     {
         rAssert( m_xRadSoundHalBufferWin != NULL );
-        m_xRadSoundHalBufferWin->FreeBufferData( m_xRadSoundHalPositionalGroup != NULL, m_pBufferData );
+        m_xRadSoundHalBufferWin->FreeBufferData( wasPositional, m_pBufferData );
         m_pBufferData = NULL;
     }
     m_xRadSoundHalBufferWin = NULL;

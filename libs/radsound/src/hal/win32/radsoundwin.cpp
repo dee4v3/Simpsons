@@ -110,19 +110,23 @@ unsigned long radSoundPercentageToHardwarePitchWin
     unsigned int normalFrequency
 )
 {
+	if ( !_finite( pitch ) || pitch <= 0.0f )
+    {
+        pitch = 1.0f;
+    }
+
 	::radSoundVerifyAnalogPitch( pitch );
 
-    unsigned long newPitch = static_cast< unsigned long >( pitch * static_cast< float >( normalFrequency ) );
-
-    if (newPitch < DSBFREQUENCY_MIN )
+    float targetFreq = pitch * static_cast< float >( normalFrequency );
+    if ( targetFreq < static_cast< float >( DSBFREQUENCY_MIN ) )
     {
-        newPitch = DSBFREQUENCY_MIN;
+        return DSBFREQUENCY_MIN;
     }
-    else if ( newPitch > DSBFREQUENCY_MAX )
+    if ( targetFreq > static_cast< float >( DSBFREQUENCY_MAX ) )
     {
-        newPitch = DSBFREQUENCY_MAX;
+        return DSBFREQUENCY_MAX;
     }
 
-    return newPitch;
+    return static_cast< unsigned long >( targetFreq );
 }
 

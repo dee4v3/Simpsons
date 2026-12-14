@@ -13,6 +13,7 @@
 // System Includes
 //========================================
 #include <string.h>
+#include <float.h>
 
 #include <raddebugwatch.hpp>
 
@@ -834,7 +835,7 @@ float carSoundParameters::GetInAirThrottlePitch()
     //
     // POST-BETA HACK!!
     //
-    if( m_inAirIdlePitch == s_inAirIdleDefault )
+    if( m_inAirThrottlePitch == s_inAirThrottleDefault )
     {
         //
         // Untuned, d'oh.  Make something up.
@@ -1043,19 +1044,46 @@ float carSoundParameters::CalculateEnginePitch( int gear, float currentSpeed, fl
     }
     else
     {
+        if( topSpeed <= 0.0f || gear < 1 || gear > static_cast<int>(MAX_GEARS) )
+        {
+            return( m_idleEnginePitch );
+        }
+
         bottomEndSpeed = m_shiftPoints[gear-1] * topSpeed;
+        float topEndSpeed = m_shiftPoints[gear] * topSpeed;
+        float gearSpeedRange = topEndSpeed - bottomEndSpeed;
 
         //
-        // m_shiftPoints[gear+1] is allowed because we set m_shiftPoints[MAX_GEARS] to 1.0f
+        // Guard against zero or inverted gear ranges (many car scripts pad unused
+        // upper gears with 1.0f while leaving m_shiftPoints[5] at its 0.95f default).
         //
-        percentageOfGear = ( ( currentSpeed - bottomEndSpeed )
-                             / ( ( m_shiftPoints[gear] * topSpeed ) - bottomEndSpeed ) );
+        if( gearSpeedRange <= 0.0001f )
+        {
+            enginePitch = m_maxPitch[gear-1];
+        }
+        else
+        {
+            percentageOfGear = ( currentSpeed - bottomEndSpeed ) / gearSpeedRange;
+            if( percentageOfGear < 0.0f )
+            {
+                percentageOfGear = 0.0f;
+            }
+            else if( percentageOfGear > 1.0f )
+            {
+                percentageOfGear = 1.0f;
+            }
 
-        //
-        // Based on our speed position within the range of speed used for this gear, apply that
-        // same percentage to the pitch range for our final pitch calculation
-        //
-        enginePitch = m_minPitch[gear-1] + ( ( m_maxPitch[gear-1] - m_minPitch[gear-1] ) * percentageOfGear );
+            //
+            // Based on our speed position within the range of speed used for this gear, apply that
+            // same percentage to the pitch range for our final pitch calculation
+            //
+            enginePitch = m_minPitch[gear-1] + ( ( m_maxPitch[gear-1] - m_minPitch[gear-1] ) * percentageOfGear );
+        }
+    }
+
+    if( !_finite( enginePitch ) || enginePitch <= 0.0f )
+    {
+        enginePitch = m_idleEnginePitch;
     }
 
     return( enginePitch );
@@ -1085,10 +1113,19 @@ int carSoundParameters::CalculateCurrentGear( float currentSpeed,
     unsigned int uiPreviousGear;
 
     //
-    // Find our current gear
+    // Find our current gear. Stop at the car's top active gear (where shiftPoints
+    // reaches 1.0f or stops increasing) so exceeding topSpeed stays in top gear
+    // instead of overflowing into uninitialized gear 6 and triggering phantom upshifts.
     //
     for( currentGear = 0; currentGear < MAX_GEARS; currentGear++ )
     {
+        if( currentGear > 0 &&
+            ( m_shiftPoints[currentGear] >= 1.0f ||
+              m_shiftPoints[currentGear] <= m_shiftPoints[currentGear - 1] ) )
+        {
+            break;
+        }
+
         if( currentSpeed <= ( topSpeed * m_shiftPoints[currentGear] ) )
         {
             break;
