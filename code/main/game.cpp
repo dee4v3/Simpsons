@@ -31,6 +31,7 @@
 #pragma warning( push )
 #pragma warning( disable : 4005 )  // disable warning for redefinition of RGB macro (wingdi.h,raddebugconsole.hpp)
 #include <windows.h>  // for peekmessage...
+#include <mmsystem.h> // for timeBeginPeriod (the frame-rate cap)
 #pragma warning( pop )
 #endif
 
@@ -451,10 +452,34 @@ const unsigned PROFILE_CHANNEL_AI = 1;
 const unsigned PROFILE_CHANNEL_RENDER = 2;
 const unsigned PROFILE_CHANNEL_LOAD = 3;
 
-void Game::Run() 
+// The simulation was tuned for 30 to 60 frames a second. The original PC
+// build never capped its frame rate, because 2003 hardware could not run it
+// faster. Uncapped, a modern PC runs it near 1000 frames a second, and the
+// car physics change: wheel contact is sampled once a frame, so cars leave
+// jumps with less lift and come down too soon. The loop therefore never
+// runs faster than this.
+const unsigned int MAX_FRAMES_PER_SECOND = 60;
+const radTime64 MIN_FRAME_MICROSECONDS = 1000000 / MAX_FRAMES_PER_SECOND;
+
+// Sleep while more than this much of the frame is left, then spin for the
+// rest. Sleep(1) can take up to about 2 ms even at 1 ms timer resolution.
+const radTime64 SLEEP_MARGIN_MICROSECONDS = 2000;
+
+void Game::Run()
 {
     extern bool g_AllowDebugOutput;
-    
+
+#ifdef RAD_WIN32
+    // Ask Windows for 1 ms timer resolution while the loop runs, so the
+    // Sleep(1) calls in the frame cap wake on time. Without it a sleep can
+    // last 15.6 ms and the cap would drop the game to about 30 frames.
+    struct TimerResolution
+    {
+        TimerResolution()  { timeBeginPeriod( 1 ); }
+        ~TimerResolution() { timeEndPeriod( 1 ); }
+    } timerResolution;
+#endif
+
 #ifdef DEMO_MODE_PROFILER
     g_AllowDebugOutput = false;
     g_DemoProfiler.AddChannel(0, "All");
@@ -485,6 +510,7 @@ void Game::Run()
 #endif
 
     unsigned time = radTimeGetMilliseconds();
+    radTime64 nextFrameStart = radTimeGetMicroseconds64();
     while( !mExitNow )
     {
         DEMOPROFILE( g_DemoProfiler.Start(PROFILE_CHANNEL_ALL); )
@@ -493,11 +519,33 @@ void Game::Run()
 
         BEGIN_PROFILE( "GameLoop" )
 
-        // Wait for the millisecond timer to advance. Uncapped on a modern
-        // GPU, a frame can take under 1 ms and would then last 0 ms, and
-        // parts of the simulation divide by the frame time (for example
-        // TrafficLocomotion's speed and Character's velocity). This caps the
-        // loop at 1000 frames a second and changes nothing at normal rates.
+        // Hold the frame rate to MAX_FRAMES_PER_SECOND (see above).
+        radTime64 now = radTimeGetMicroseconds64();
+        while( now < nextFrameStart )
+        {
+#ifdef RAD_WIN32
+            if( nextFrameStart - now > SLEEP_MARGIN_MICROSECONDS )
+            {
+                Sleep( 1 );
+            }
+#endif
+            now = radTimeGetMicroseconds64();
+        }
+
+        // Schedule the next frame one period after this one was due, so
+        // the average rate is exact (elapsed alternates 16 and 17 ms at
+        // 60). After a stall such as loading or a dragged window, count
+        // from now instead of running fast to catch up.
+        nextFrameStart += MIN_FRAME_MICROSECONDS;
+        if( now >= nextFrameStart )
+        {
+            nextFrameStart = now + MIN_FRAME_MICROSECONDS;
+        }
+
+        // The cap means the millisecond timer has always moved on, but
+        // keep the guarantee explicit: a 0 ms frame drops key releases in
+        // the input code and makes parts of the simulation divide by zero
+        // (for example TrafficLocomotion's speed and Character's velocity).
         unsigned newTime =  radTimeGetMilliseconds();
         while( newTime == time )
         {
