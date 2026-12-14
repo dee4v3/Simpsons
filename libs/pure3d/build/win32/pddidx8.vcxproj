@@ -21,6 +21,7 @@
     <SccLocalPath>..\..</SccLocalPath>
     <SccProvider>MSSCCI:Perforce SCM</SccProvider>
     <ProjectGuid>{0B1A88B5-C8C8-4B05-BAE2-D4D31D6F9B9D}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
@@ -71,6 +72,7 @@
     <OutDir>.\obj\pddidx8\Release\</OutDir>
     <IntDir>.\obj\pddidx8\Release\</IntDir>
     <LinkIncremental>false</LinkIncremental>
+    <TargetName>pddidx8r</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">
     <ClCompile>
@@ -172,7 +174,7 @@
     <Link>
       <AdditionalOptions>/MACHINE:I386 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalDependencies>d3dx9.lib;odbc32.lib;odbccp32.lib;d3d9.lib;radmathwr.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\..\..\..\cd\pc\pddidx8r.dll</OutputFile>
+      <OutputFile>..\..\..\..\libs\pure3d\build\win32\obj\pddidx8\Release\pddidx8r.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;..\..\..\radmath\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
