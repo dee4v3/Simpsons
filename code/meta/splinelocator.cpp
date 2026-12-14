@@ -128,6 +128,17 @@ bool SplineLocator::TriggerAllowed( int playerID )
     bool isInCar = playerAvatar->IsInCar();
     SuperCamCentral* scc = GetSuperCamManager()->GetSCC( playerID );
 
+    // When Free Camera is enabled, block exterior on-foot rail cameras
+    // (rooftop runs, platforming corridors) while preserving interiors
+    // and car ramp jump cameras.
+    InteriorManager* im = GetInteriorManager();
+    if ( !isInCar &&
+         scc->FreeOnFootCamEnabled() &&
+         !( im != NULL && ( im->IsInside() || im->IsEntering() ) ) )
+    {
+        return false;
+    }
+
     if ( ( mCarOnly && ( !isInCar || speed < MIN_SPEED_FOR_CAM_TRIGGER ) ) ||
          ( mOnFootOnly && isInCar ) ||
          ( !mOnFootOnly && !scc->JumpCamsEnabled() ) ||

@@ -23,10 +23,13 @@
 
 #include <camera/supercammanager.h>
 #include <camera/supercamcentral.h>
+#include <data/config/gameconfigmanager.h>
 #include <input/inputmanager.h>
+#include <interiors/interiormanager.h>
 #include <memory/srrmemory.h>
 #include <mission/charactersheet/charactersheetmanager.h>
 #include <presentation/tutorialmanager.h>
+#include <worldsim/avatar.h>
 #include <worldsim/avatarmanager.h>
 
 #include <raddebug.hpp> // Foundation
@@ -35,6 +38,11 @@
 #include <page.h>
 #include <text.h>
 #include <strings/unicodestring.h>
+#ifdef RAD_WIN32
+#include <FeGroup.h>
+#include <FeSprite.h>
+#include <FeText.h>
+#endif
 
 //===========================================================================
 // Global Data, Local Data, Local Classes
@@ -44,6 +52,9 @@ enum ePauseSettingsMenuItem
 {
     MENU_ITEM_CAMERA,
     MENU_ITEM_JUMP_CAMERAS,
+#ifdef RAD_WIN32
+    MENU_ITEM_FREE_CAMERA,
+#endif
 #ifndef RAD_WIN32
     MENU_ITEM_INVERT_CAM_CONTROL,
 #endif
@@ -62,6 +73,9 @@ const char* PAUSE_SETTINGS_MENU_ITEMS[] =
 {
     "Camera",
     "JumpCamera",
+#ifdef RAD_WIN32
+    "FreeCamera",
+#endif
 #ifndef RAD_WIN32
     "InvertCamControl",
 #endif
@@ -74,6 +88,175 @@ const char* PAUSE_SETTINGS_MENU_ITEMS[] =
 
     ""
 };
+
+#ifdef RAD_WIN32
+static const char* const FREE_CAMERA_LABEL = "Free Camera";
+static const char* const PAUSE_SETTINGS_FONT_STYLE = "font1_14";
+
+static void ShiftPauseSettingsRowY( Scrooby::Group* group, int dy )
+{
+    if( group == NULL || dy == 0 )
+    {
+        return;
+    }
+
+    FeGroup* feGroup = dynamic_cast<FeGroup*>( group );
+    if( feGroup == NULL )
+    {
+        return;
+    }
+
+    int numChildren = feGroup->GetChildrenCount();
+    for( int i = 0; i < numChildren; i++ )
+    {
+        FeDrawable* drawable = dynamic_cast<FeDrawable*>( feGroup->GetChildIndex( i ) );
+        if( drawable != NULL )
+        {
+            drawable->TranslatePosition( 0, dy );
+
+            // Mark FeText dirty so Win32 mouse hit-test extents recalculate at the new Y.
+            FeText* feText = dynamic_cast<FeText*>( drawable );
+            if( feText != NULL )
+            {
+                feText->SetTextMode( feText->GetTextMode() );
+            }
+        }
+    }
+}
+
+static void CopyTextStyleFrom( FeText* dst, FeText* src )
+{
+    if( dst == NULL || src == NULL )
+    {
+        return;
+    }
+
+    int width = 0;
+    int height = 0;
+    src->GetBoundingBoxSize( width, height );
+    dst->SetBoundingBoxSize( width, height );
+    dst->SetHorizontalJustification( src->GetHorizontalJustification() );
+    dst->SetVerticalJustification( src->GetVerticalJustification() );
+    dst->SetColour( src->GetColour() );
+    dst->SetTextStyle( PAUSE_SETTINGS_FONT_STYLE );
+
+    if( src->IsDisplayingOutline() )
+    {
+        dst->SetDisplayShadow( false );
+        dst->SetDisplayOutline( true );
+        dst->SetOutlineColour( src->GetOutlineColour() );
+    }
+    else if( src->IsDisplayingShadow() )
+    {
+        dst->SetDisplayShadow( true );
+        dst->SetShadowColour( src->GetShadowColour() );
+        dst->SetShadowOffset( src->GetXShadowOffset(), src->GetYShadowOffset() );
+    }
+}
+
+static FeSprite* CloneArrowSprite( FeGroup* parentGroup, const char* name, Scrooby::Sprite* refSprite, int dy, const char* img0, const char* img1 )
+{
+    FeSprite* refFe = dynamic_cast<FeSprite*>( refSprite );
+    if( parentGroup == NULL || refFe == NULL )
+    {
+        return NULL;
+    }
+
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    refFe->GetOriginPosition( x, y );
+    refFe->GetBoundingBoxSize( width, height );
+
+    FeSprite* sprite = parentGroup->AddSprite( name, x, y + dy );
+    sprite->SetBoundingBoxSize( width, height );
+    sprite->SetHorizontalJustification( refFe->GetHorizontalJustification() );
+    sprite->SetVerticalJustification( refFe->GetVerticalJustification() );
+    sprite->SetColour( refFe->GetColour() );
+    sprite->AddImage( img0 );
+    sprite->AddImage( img1 );
+    sprite->SetIndex( 0 );
+    return sprite;
+}
+
+// Compiled PauseSettings page (ingame.p3d) has 5 rows evenly spaced by 60px
+// from Y=360 (Camera) down to Y=120 (Tutorial). Insert a 6th "FreeCamera" row
+// under JumpCamera and re-space all 6 rows evenly by 48px across the same span.
+static void EnsureFreeCameraRow( Scrooby::Page* pPage )
+{
+    if( pPage == NULL || pPage->GetGroup( "FreeCamera" ) != NULL )
+    {
+        return;
+    }
+
+    FeGroup* pMenuGroup = dynamic_cast<FeGroup*>( pPage->GetGroup( "Menu" ) );
+    Scrooby::Group* pRefGroup = pPage->GetGroup( "JumpCamera" );
+    if( pMenuGroup == NULL || pRefGroup == NULL )
+    {
+        return;
+    }
+
+    FeText* pRefLabel = dynamic_cast<FeText*>( pRefGroup->GetText( "JumpCamera" ) );
+    FeText* pRefValue = dynamic_cast<FeText*>( pRefGroup->GetText( "JumpCamera_Value" ) );
+    Scrooby::Sprite* pRefLArrow = pRefGroup->GetSprite( "JumpCamera_LArrow" );
+    Scrooby::Sprite* pRefRArrow = pRefGroup->GetSprite( "JumpCamera_RArrow" );
+    if( pRefLabel == NULL || pRefValue == NULL )
+    {
+        return;
+    }
+
+    // Re-space existing rows from 60px gaps (360,300,240,180,120)
+    // to 48px gaps (360,312,264,216,168,120).
+    ShiftPauseSettingsRowY( pRefGroup, +12 );
+    ShiftPauseSettingsRowY( pPage->GetGroup( "IntersectNavSystem" ), -24 );
+    ShiftPauseSettingsRowY( pPage->GetGroup( "Radar" ), -12 );
+
+    // Create FreeCamera 48px below the shifted JumpCamera row (at Y=264).
+    const int dyFromJumpCamera = -48;
+
+    FeGroup* pFreeCamGroup = pMenuGroup->AddGroup( "FreeCamera" );
+    pFreeCamGroup->Resize( 16 );
+
+    CloneArrowSprite( pFreeCamGroup, "FreeCamera_RArrow", pRefRArrow, dyFromJumpCamera, "Rarrow", "RArrowG" );
+
+    int valX = 0;
+    int valY = 0;
+    pRefValue->GetOriginPosition( valX, valY );
+    FeText* pValue = pFreeCamGroup->AddText( "FreeCamera_Value", valX, valY + dyFromJumpCamera );
+    pValue->Resize( 64 );
+    CopyTextStyleFrom( pValue, pRefValue );
+
+    // Reuse the localized Off/On strings from JumpCamera_Value.
+    int numRefStrings = pRefValue->GetNumOfStrings();
+    if( numRefStrings >= 2 )
+    {
+        UnicodeString offStr = pRefValue->GetString( 0 );
+        UnicodeString onStr = pRefValue->GetString( 1 );
+        pValue->AddHardCodedString( "" );
+        pValue->SetString( 0, offStr, 0u );
+        pValue->AddHardCodedString( "" );
+        pValue->SetString( 1, onStr, 0u );
+    }
+    else
+    {
+        pValue->AddHardCodedString( "Off" );
+        pValue->AddHardCodedString( "On" );
+    }
+    pValue->SetIndex( 0 );
+
+    CloneArrowSprite( pFreeCamGroup, "FreeCamera_LArrow", pRefLArrow, dyFromJumpCamera, "Larrow", "LArrowG" );
+
+    int lblX = 0;
+    int lblY = 0;
+    pRefLabel->GetOriginPosition( lblX, lblY );
+    FeText* pLabel = pFreeCamGroup->AddText( "FreeCamera", lblX, lblY + dyFromJumpCamera );
+    pLabel->Resize( 64 );
+    CopyTextStyleFrom( pLabel, pRefLabel );
+    pLabel->AddHardCodedString( FREE_CAMERA_LABEL );
+    pLabel->SetIndex( 0 );
+}
+#endif
 
 #ifdef RAD_WIN32
 SuperCam::Type PC_CAMERAS_FOR_WALKING[] =
@@ -117,6 +300,10 @@ MEMTRACK_PUSH_GROUP( "CGuiScreenPauseSettings" );
     //
     Scrooby::Page* pPage = m_pScroobyScreen->GetPage( "PauseSettings" );
 	rAssert( pPage );
+
+#ifdef RAD_WIN32
+    EnsureFreeCameraRow( pPage );
+#endif
 
     // Create a menu.
     //
@@ -375,6 +562,12 @@ void CGuiScreenPauseSettings::InitIntro()
     m_pMenu->SetSelectionValue( MENU_ITEM_JUMP_CAMERAS,
                                 isSettingOn ? 1: 0 );
 
+#ifdef RAD_WIN32
+    isSettingOn = GetSuperCamManager()->GetSCC( 0 )->FreeOnFootCamEnabled();
+    m_pMenu->SetSelectionValue( MENU_ITEM_FREE_CAMERA,
+                                isSettingOn ? 1 : 0 );
+#endif
+
     isSettingOn = GetCharacterSheetManager()->QueryNavSystemSetting();
     m_pMenu->SetSelectionValue( MENU_ITEM_INTERSECT_NAV_SYSTEM,
                                 isSettingOn ? 1 : 0 );
@@ -452,6 +645,38 @@ void CGuiScreenPauseSettings::InitOutro()
 
     isSettingOn = (m_pMenu->GetSelectionValue( MENU_ITEM_JUMP_CAMERAS ) == 1);
     GetSuperCamManager()->GetSCC( 0 )->EnableJumpCams( isSettingOn );
+
+#ifdef RAD_WIN32
+    {
+        SuperCamCentral* scc = GetSuperCamManager()->GetSCC( 0 );
+        bool prevFreeCam = scc->FreeOnFootCamEnabled();
+        isSettingOn = (m_pMenu->GetSelectionValue( MENU_ITEM_FREE_CAMERA ) == 1);
+        scc->EnableFreeOnFootCam( isSettingOn );
+
+        // If Free Camera was just turned on while standing on foot in an exterior
+        // fixed/rail camera zone, switch back to the free camera immediately.
+        if( isSettingOn && !prevFreeCam )
+        {
+            Avatar* avatar = GetAvatarManager()->GetAvatarForPlayer( 0 );
+            InteriorManager* im = GetInteriorManager();
+            SuperCam* activeCam = scc->GetActiveSuperCam();
+            if( avatar != NULL && !avatar->IsInCar() &&
+                !( im != NULL && ( im->IsInside() || im->IsEntering() ) ) &&
+                activeCam != NULL &&
+                ( activeCam->GetType() == SuperCam::STATIC_CAM ||
+                  activeCam->GetType() == SuperCam::RAIL_CAM ) )
+            {
+                scc->SelectSuperCam( SuperCam::ON_FOOT_CAM, SuperCamCentral::CUT | SuperCamCentral::FORCE, 0 );
+                scc->Update( 0 );
+            }
+        }
+
+        if( isSettingOn != prevFreeCam )
+        {
+            GetGameConfigManager()->SaveConfigFile();
+        }
+    }
+#endif
 
     isSettingOn = (m_pMenu->GetSelectionValue( MENU_ITEM_INTERSECT_NAV_SYSTEM ) == 1);
     GetCharacterSheetManager()->SetNavSystemOn( isSettingOn );

@@ -148,6 +148,17 @@ bool StaticCamLocator::TriggerAllowed( int playerID )
     bool isInCar = playerAvatar->IsInCar();
     SuperCamCentral* scc = GetSuperCamManager()->GetSCC( playerID );
 
+    // When Free Camera is enabled, block exterior on-foot static cameras
+    // (roof vents, platforming spots, alleys) while preserving interiors,
+    // car ramp jump cameras, and the Level 7 UFO camera above.
+    InteriorManager* im = GetInteriorManager();
+    if ( !isInCar &&
+         scc->FreeOnFootCamEnabled() &&
+         !( im != NULL && ( im->IsInside() || im->IsEntering() ) ) )
+    {
+        return false;
+    }
+
     if ( ( mCarOnly && ( !isInCar || speed < MIN_SPEED_FOR_CAM_TRIGGER ) ) ||
          ( mOnFootOnly && isInCar ) ||
          ( !mOnFootOnly && !scc->JumpCamsEnabled() ) ||
