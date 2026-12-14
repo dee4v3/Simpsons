@@ -38,6 +38,11 @@
 #include <mission/charactersheet/charactersheetmanager.h>
 #include <cheats/cheatinputsystem.h>
 #include <ai/actor/intersectionlist.h>
+#ifdef RAD_WIN32
+#include <input/inputmanager.h>
+#include <input/usercontrollerWin32.h>
+#include <math.h>
+#endif
 
 //******************************************************************************
 //
@@ -72,6 +77,19 @@ const float LOOK_ROT = rmt::PI_BY2;
 
 const unsigned int FOLLOW_ID_OFFSET = 256;
 
+#ifdef RAD_WIN32
+const float DRIVING_MOUSE_YAW_SCALE     = 0.0045f; // radians per raw DirectInput count (matches PCCam)
+const float DRIVING_MOUSE_PITCH_SCALE   = 0.0035f; // radians per raw DirectInput count
+const float DRIVING_MOUSE_MIN_POLAR_Y   =  0.42f;  // ~24 deg from zenith (avoids pole flip)
+const float DRIVING_MOUSE_MAX_POLAR_Y   =  1.48f;  // ~5 deg above horizon (avoids ground clip)
+const float DRIVING_RECENTER_DELAY      =  1.5f;   // seconds of idle driving before auto-recentering
+const float DRIVING_RECENTER_SPEED      =  3.5f;   // exponential recenter rate
+const float DRIVING_RECENTER_MIN_SPEED  =  2.5f;   // m/s (~9 km/h): stay free while parked
+const float DRIVING_WALL_CLEARANCE      =  0.30f;
+const float DRIVING_WALL_MIN_DIST       =  1.8f;
+const float DRIVING_WALL_RECOVER_SPEED  = 10.0f;
+#endif
+
 //Only uncomment ONE of these.
 //#define TURN_LOOK
 //#define CUT_LOOK
@@ -100,6 +118,13 @@ FollowCam::FollowCam( FollowType type ) :
     mQuickTurnTimeLeft( 0 ),
     mFollowType( type ),
     mXAxis( 0.0f )
+#ifdef RAD_WIN32
+    , mMouseWorldXZ( 0.0f )
+    , mMouseWorldY( 1.25f )
+    , mMouseLookIdleTime( 0.0f )
+    , mMouseWallDist( 0.0f )
+    , mMouseLookActive( false )
+#endif
 {
     unsigned int i;
     for ( i = 0; i < MAX_TARGETS; ++i )
@@ -121,7 +146,45 @@ FollowCam::FollowCam( FollowType type ) :
     mTargetPositionDelta.Set( 0.0f, 0.0f, 0.0f );
 
     mGroundOffset.Set( 0.0f, 0.0f, 0.0f );
+#ifdef RAD_WIN32
+    mMouseWallDist = mMagnitude;
+#endif
 }
+
+//=============================================================================
+// FollowCam::OnInit
+//=============================================================================
+void FollowCam::OnInit()
+{
+    InitMyController();
+    mUnstableDelayTimeLeft = 0;
+#ifdef RAD_WIN32
+    ResetMouseLook( true );
+#endif
+}
+
+#ifdef RAD_WIN32
+//=============================================================================
+// FollowCam::ResetMouseLook
+//=============================================================================
+void FollowCam::ResetMouseLook( bool flushInput )
+{
+    mMouseWorldXZ = mRotationAngleXZ;
+    mMouseWorldY = rmt::Clamp( mRotationAngleY, DRIVING_MOUSE_MIN_POLAR_Y, DRIVING_MOUSE_MAX_POLAR_Y );
+    mMouseLookIdleTime = 0.0f;
+    mMouseWallDist = mData.GetMagnitude();
+    mMouseLookActive = false;
+
+    if ( flushInput )
+    {
+        UserController* uc = GetInputManager()->GetController( 0 );
+        if ( uc != NULL )
+        {
+            uc->ResetMouseLookDelta();
+        }
+    }
+}
+#endif
 
 //==============================================================================
 // FollowCam::~FollowCam
@@ -212,6 +275,94 @@ void FollowCam::Update( unsigned int milliseconds )
         DoCameraCut();
     }
 
+#ifdef RAD_WIN32
+    // World-space free mouse-look orbit while driving: camera holds its exact world
+    // direction even as the car turns/drifts underneath it, stays free while parked,
+    // and smoothly auto-recenters behind the car after driving idle for 1.5s.
+    if ( GetFlag( (Flag)FIRST_TIME ) || GetFlag( (Flag)LOOK_BACK ) || GetFlag( (Flag)LOOKING_BACK ) )
+    {
+        ResetMouseLook( true );
+    }
+    else
+    {
+        UserController* uc = GetInputManager()->GetController( 0 );
+        if ( uc != NULL && uc->IsMouseLookOn() )
+        {
+            float mouseX = 0.0f;
+            float mouseY = 0.0f;
+            uc->ConsumeMouseLookDelta( mouseX, mouseY );
+
+            if ( rmt::Fabs( mouseX ) > 0.0001f || rmt::Fabs( mouseY ) > 0.0001f )
+            {
+                if ( !mMouseLookActive )
+                {
+                    // Seamless handoff from the camera's actual current world-space orientation
+                    rmt::Vector curPos;
+                    GetPosition( &curPos );
+                    rmt::Vector carPos;
+                    target->GetPosition( &carPos );
+                    rmt::Vector curRod;
+                    curRod.Sub( curPos, carPos );
+                    if ( curRod.MagnitudeSqr() > 0.01f )
+                    {
+                        float curMag = 0.0f;
+                        rmt::CartesianToSpherical( curRod.x, curRod.z, curRod.y,
+                                                   &curMag, &mMouseWorldXZ, &mMouseWorldY );
+                        mMouseWallDist = curMag;
+                    }
+                    else
+                    {
+                        mMouseWorldXZ = mRotationAngleXZ;
+                        mMouseWorldY = mRotationAngleY;
+                        mMouseWallDist = mMagnitude;
+                    }
+                    mMouseWorldY = rmt::Clamp( mMouseWorldY, DRIVING_MOUSE_MIN_POLAR_Y, DRIVING_MOUSE_MAX_POLAR_Y );
+                    mMouseLookActive = true;
+                }
+
+                mMouseWorldXZ -= mouseX * DRIVING_MOUSE_YAW_SCALE;
+                ClampAngle( &mMouseWorldXZ );
+
+                mMouseWorldY = rmt::Clamp( mMouseWorldY - mouseY * DRIVING_MOUSE_PITCH_SCALE,
+                                           DRIVING_MOUSE_MIN_POLAR_Y,
+                                           DRIVING_MOUSE_MAX_POLAR_Y );
+
+                mMouseLookIdleTime = 0.0f;
+
+                // Hand camera control straight back if the vehicle was in UNSTABLE freeze.
+                if ( GetFlag( (Flag)UNSTABLE ) )
+                {
+                    SetFlag( (Flag)UNSTABLE, false );
+                    mUnstableDelayTimeLeft = 0;
+                    SetFlag( (Flag)QUICK_TURN_ALERT, false );
+                    SetFlag( (Flag)QUICK_TURN, false );
+                }
+            }
+            else if ( mMouseLookActive )
+            {
+                float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
+                rmt::Vector vel;
+                target->GetVelocity( &vel );
+                float speedSqr = vel.MagnitudeSqr();
+
+                if ( speedSqr >= ( DRIVING_RECENTER_MIN_SPEED * DRIVING_RECENTER_MIN_SPEED ) )
+                {
+                    mMouseLookIdleTime += dt;
+                }
+                else
+                {
+                    // Parked or crawling: stay at the player's chosen world angle.
+                    mMouseLookIdleTime = 0.0f;
+                }
+            }
+        }
+        else if ( mMouseLookActive )
+        {
+            ResetMouseLook( false );
+        }
+    }
+#endif
+
     if ( GetFlag( (Flag)UNSTABLE ) )
     {
         UpdateUnstable( milliseconds );
@@ -221,6 +372,9 @@ void FollowCam::Update( unsigned int milliseconds )
 
     if ( !GetFlag((Flag)FIRST_TIME) &&
          !GetFlag((Flag)CUT) && 
+#ifdef RAD_WIN32
+         !mMouseLookActive &&
+#endif
          ( target->IsUnstable() || target->IsQuickTurn() || target->IsAirborn() ) &&
          !GetSuperCamManager()->GetSCC( GetPlayerID() )->IsCutCam()
        )
@@ -301,6 +455,52 @@ void FollowCam::Update( unsigned int milliseconds )
 
     IntersectionList& iList = GetSuperCamManager()->GetSCC( GetPlayerID() )->GetIntersectionList();
 
+#ifdef RAD_WIN32
+    if ( mMouseLookActive && !GetFlag( (Flag)LOOK_BACK ) )
+    {
+        // While orbiting the driving camera with the mouse, pull cleanly in front of walls
+        // using a thin camera ray instead of snapping back behind the car with DoCameraCut().
+        float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
+        rmt::Vector rayFrom = targetPos;
+        rayFrom.y += 1.2f;
+
+        rmt::Vector rayVec;
+        rayVec.Sub( desiredPosition, rayFrom );
+        float fullDist = rayVec.Magnitude();
+
+        if ( fullDist > 0.01f )
+        {
+            rmt::Vector rayDir = rayVec;
+            rayDir.Scale( 1.0f / fullDist );
+
+            rmt::Vector hitPos;
+            if ( iList.TestCameraRay( rayFrom, desiredPosition, &hitPos ) )
+            {
+                rmt::Vector toHit;
+                toHit.Sub( hitPos, rayFrom );
+                float wallDist = rmt::Max( DRIVING_WALL_MIN_DIST, toHit.Magnitude() - DRIVING_WALL_CLEARANCE );
+                mMouseWallDist = rmt::Min( mMouseWallDist, wallDist );
+            }
+            else
+            {
+                mMouseWallDist += DRIVING_WALL_RECOVER_SPEED * dt;
+                if ( mMouseWallDist > fullDist )
+                {
+                    mMouseWallDist = fullDist;
+                }
+            }
+
+            if ( mMouseWallDist < fullDist )
+            {
+                desiredPosition = rayFrom;
+                desiredPosition.Add( rmt::Vector( rayDir.x * mMouseWallDist,
+                                                  rayDir.y * mMouseWallDist,
+                                                  rayDir.z * mMouseWallDist ) );
+            }
+        }
+    }
+    else
+#endif
     if ( !iList.LineOfSight( lookFrom, lookTo, 0.01f, true ) )
     {
         bool badSituation = false;
@@ -605,6 +805,13 @@ void FollowCam::DisableShake()
 //=============================================================================
 bool FollowCam::ShouldReverse() const
 {
+#ifdef RAD_WIN32
+    // Don't rip control away to ReverseCam while the player is manually orbiting with the mouse.
+    if ( mMouseLookActive )
+    {
+        return false;
+    }
+#endif
     rAssert( mTargets[0] != NULL );
     rmt::Vector v;
     mTargets[0]->GetVelocity( &v );
@@ -780,6 +987,9 @@ void FollowCam::DoCameraCut()
     SetAspect( mData.GetAspect() );
 
     SetFlag( (Flag)UNSTABLE, false );
+#ifdef RAD_WIN32
+    ResetMouseLook( false );
+#endif
 }
 
 //=============================================================================
@@ -921,6 +1131,24 @@ void FollowCam::GetTargetPosition( rmt::Vector* position,
             offset.x *= -1.0f;
             offset.z *= -1.0f;
         }
+#ifdef RAD_WIN32
+        else if ( mMouseLookActive )
+        {
+            // Keep the car centered in frame as the player orbits sideways or around the front.
+            rmt::Vector carHeading;
+            mTargets[ mActiveTarget ]->GetHeading( &carHeading );
+            carHeading.y = 0.0f;
+            if ( carHeading.MagnitudeSqr() > 0.001f )
+            {
+                carHeading.Normalize();
+                // Camera looks from rod toward car: lookDir = (-cos(theta), 0, -sin(theta))
+                float camLookX = -rmt::Cos( mMouseWorldXZ );
+                float camLookZ = -rmt::Sin( mMouseWorldXZ );
+                float forwardBlend = rmt::Max( 0.0f, camLookX * carHeading.x + camLookZ * carHeading.z );
+                offset.z *= forwardBlend;
+            }
+        }
+#endif
 
         //Add offset according to controller input.
         float lookUp = 0.0f;
@@ -1066,6 +1294,60 @@ void FollowCam::CalculateRod( rmt::Vector* rod,
 #else
         desiredRotXZ += ( invertMod * leftRight * LOOK_ROT );
 #endif
+    }
+#endif
+
+#ifdef RAD_WIN32
+    // World-space driving mouse-look: keep the camera locked to the player's exact world
+    // look direction (immune to car yaw swings at corner apexes and physics bumps), then
+    // smoothly slerp back behind the car once driving idle exceeds DRIVING_RECENTER_DELAY.
+    if ( mMouseLookActive && !GetFlag( (Flag)CUT ) && !GetFlag( (Flag)LOOK_BACK ) )
+    {
+        if ( mMouseLookIdleTime >= DRIVING_RECENTER_DELAY )
+        {
+            float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
+
+            float targetXZ = desiredRotXZ;
+            ClampAngle( &targetXZ );
+            ClampAngle( &mMouseWorldXZ );
+
+            float diffXZ = targetXZ - mMouseWorldXZ;
+            while ( diffXZ >  rmt::PI ) { diffXZ -= rmt::PI_2; }
+            while ( diffXZ < -rmt::PI ) { diffXZ += rmt::PI_2; }
+
+            float targetY = rmt::Clamp( desiredRotY, DRIVING_MOUSE_MIN_POLAR_Y, DRIVING_MOUSE_MAX_POLAR_Y );
+            float diffY = targetY - mMouseWorldY;
+
+            float alpha = 1.0f - expf( -DRIVING_RECENTER_SPEED * dt );
+            mMouseWorldXZ += diffXZ * alpha;
+            ClampAngle( &mMouseWorldXZ );
+            mMouseWorldY = rmt::Clamp( mMouseWorldY + diffY * alpha,
+                                       DRIVING_MOUSE_MIN_POLAR_Y,
+                                       DRIVING_MOUSE_MAX_POLAR_Y );
+
+            if ( rmt::Fabs( diffXZ ) < 0.01f && rmt::Fabs( diffY ) < 0.01f )
+            {
+                mMouseWorldXZ = targetXZ;
+                mMouseWorldY = targetY;
+                mMouseLookActive = false;
+                mMouseLookIdleTime = 0.0f;
+            }
+        }
+
+        mRotationAngleXZ = mMouseWorldXZ;
+        mRotationAngleXZDelta = 0.0f;
+        mRotationAngleY = mMouseWorldY;
+        mRotationAngleYDelta = 0.0f;
+
+        float magnitudeLag = mData.GetMagnitudeLag() * timeMod;
+        CLAMP_TO_ONE( magnitudeLag );
+        MotionCubic( &mMagnitude, &mMagnitudeDelta, desiredMag, magnitudeLag );
+
+        float x, y, z;
+        rmt::SphericalToCartesian( mMagnitude, mRotationAngleXZ, mRotationAngleY,
+                                   &x, &z, &y );
+        rod->Set( x, y, z );
+        return;
     }
 #endif
 
