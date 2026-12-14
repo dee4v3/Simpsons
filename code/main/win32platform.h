@@ -49,15 +49,46 @@ class Win32Platform : public Platform, public GameConfigHandler
 {
 public:
 
+    //
+    // Display resolutions the game offers.  The first six are the original
+    // 2003 modes and keep their values; modes added by the PC port are only
+    // ever appended, so an existing value never changes meaning.  The sizes
+    // and the strings used in simpsons.ini and the Display menu all come
+    // from one table in win32platform.cpp.
+    //
     enum Resolution
     {
+        // Original 4:3 and 5:4 modes.
         Res_640x480 = 0,
         Res_800x600,
         Res_1024x768,
         Res_1152x864,
         Res_1280x1024,
-        Res_1600x1200
+        Res_1600x1200,
+
+        // Modes added by the PC port: widescreen, ultrawide and high 4:3
+        // resolutions up to 4K.
+        Res_1280x720,
+        Res_1366x768,
+        Res_1600x900,
+        Res_1920x1080,
+        Res_1920x1200,
+        Res_1920x1440,
+        Res_2048x1536,
+        Res_2560x1080,
+        Res_2560x1440,
+        Res_2560x1600,
+        Res_3440x1440,
+        Res_3840x1600,
+        Res_3840x2160,
+
+        NUM_RESOLUTIONS
     };
+
+    // Colour depth of the display.  The PC port always renders in 32-bit
+    // colour; the old 16-bit choice (the Display menu's Colour Depth row)
+    // was removed, and its menu row now selects anti-aliasing instead.
+    static const int DisplayBPP = 32;
 
 public:
 
@@ -102,12 +133,40 @@ public:
     HWND GetHwnd() const { return mhWnd; }
 
     // Set the resolution of the display, or increase the size of the window.
-    // Returns true if the change was successful, false if resolution is not supported.
+    // Returns true if the change was successful, false if the resolution is
+    // not supported or, in windowed mode, if the window would not fit on the
+    // desktop.  On failure nothing changes.
     bool SetResolution( Resolution res, int bpp, bool fullscreen );
 
     Resolution GetResolution() const;
     int GetBPP() const;
     bool IsFullscreen() const;
+
+    // Resolution table queries.
+    // TranslateResolution gives the size of a mode; for a value outside the
+    // table it returns false and gives the starting resolution's size.
+    // GetResolutionMenuString gives the "W x H" text the Display menu shows
+    // (NULL for a value outside the table).
+    static bool TranslateResolution( Resolution res, int& x, int& y );
+    static const char* GetResolutionMenuString( Resolution res );
+
+    // True if the primary display adapter lists the mode at this colour depth.
+    bool IsResolutionSupported( Resolution res, int bpp ) const;
+
+    // Fills 'resolutions' with the table modes the display adapter supports
+    // at DisplayBPP, sorted by width and then height, and returns how many
+    // were written (never more than maxResolutions).
+    int GetSupportedResolutions( Resolution* resolutions, int maxResolutions ) const;
+
+    // Multisample anti-aliasing, as samples per pixel (0 = off).  The levels
+    // offered are GetAntiAliasingLevel( 0 .. GetNumAntiAliasingLevels()-1 ),
+    // lowest first, starting with off.  SetAntiAliasing only records the
+    // value (an unknown value becomes off); it takes effect at the next
+    // SetResolution, which re-initialises the display.
+    static int GetNumAntiAliasingLevels();
+    static int GetAntiAliasingLevel( int index );
+    void SetAntiAliasing( int samples );
+    int GetAntiAliasing() const;
 
     // Implementation of the GameConfigHandler interface
     virtual const char* GetConfigName() const;
@@ -136,9 +195,15 @@ private:
     // Initializes the d3d context
     void InitializeContext();
 
-    // Resolution related methods
-    static void TranslateResolution( Resolution res, int&x, int&y );
-    bool IsResolutionSupported( Resolution res, int bpp ) const;
+    // Applies the display mode read from the config file (or the defaults),
+    // falling back to a working mode if the monitor refuses it.
+    void ApplyConfiguredResolution( Resolution res, bool fullscreen );
+
+    // Window placement.  The work area is cached while the desktop is shown
+    // at its own resolution, because exclusive fullscreen changes the
+    // monitor's mode (and so its work area) until the game leaves it.
+    void UpdateDesktopWorkArea();
+    bool DoesWindowFitDesktop( Resolution res ) const;
 
     // Mouse tracking method
     static BOOL TrackMouseEvent( MOUSETRACKER* pMouseEventTracker );
@@ -169,8 +234,14 @@ private:
     Resolution mResolution;
     int mbpp;
     bool mFullscreen;
-    int mScreenWidth;
-    int mScreenHeight;
+
+    // Anti-aliasing samples per pixel passed to the renderer (0 = off).
+    int mAntiAliasing;
+
+    // Work area (desktop minus taskbar) of the monitor the game window is
+    // on, as last seen while the game was windowed.  Windows are centred in
+    // it, and windowed modes that do not fit in it are refused.
+    RECT mDesktopWorkArea;
 };
 
 #endif // WIN32PLATFORM_H

@@ -1477,6 +1477,16 @@ void SuperCamCentral::SetCamera( tPointCamera* cam )
 
     mCamera = cam;
     cam->AddRef();
+
+    // This is the world view camera (the LevelSlot view of this player) that
+    // every SuperCam of this player drives, so give it a Hor+ widescreen view:
+    // on a display wider than 4:3 it shows more to the sides instead of
+    // stretching the authored 4:3 view (see tCamera::EnableHorPlus). The HUD
+    // map camera (HudMapCam) and the GUI cameras have their own tCameras and
+    // are not affected. Split-screen views (authored aspect 4/1.5 for a
+    // full-width, half-height window) get the same correction, since the
+    // display scale applies to any view window that spans the screen width.
+    cam->EnableHorPlus( true );
 }
 
 //=============================================================================

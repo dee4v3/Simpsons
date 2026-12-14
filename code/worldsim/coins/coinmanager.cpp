@@ -945,6 +945,16 @@ void CoinManager::Render( void )
                 if( c.State == CS_Collected )
                 {
                     camera->WorldToView( c.Position, &c.Position );
+                    // The fly-up is drawn in the GUI's 4:3 space, which lines
+                    // up with the world camera's view space only while the
+                    // camera uses its authored aspect. A Hor+ widescreen
+                    // camera (tCamera::EnableHorPlus) has a k times wider
+                    // effective aspect, so its view space y is k times
+                    // smaller for the same point on screen; scale it back so
+                    // the coin starts where it was seen. Without Hor+ the
+                    // ratio is exactly 1.
+                    const float viewToHudScaleY = camera->GetEffectiveAspectRatio() / camera->GetAspectRatio();
+                    c.Position.y *= viewToHudScaleY;
                     c.Velocity.Sub( rmt::Vector( COUNTER_X, COUNTER_Y, 0.0f ), c.Position );
                     c.State = CS_FlyingToHUD;
                     ++mNumHUDFlying;

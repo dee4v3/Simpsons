@@ -2238,7 +2238,11 @@ void WorldScene::MarkCameraVisible( tPointCamera* pCam, unsigned int iFilter )
    pCam->GetPosition(&CamPosn);
    pCam->GetTarget(&ViewVector); ViewVector.Sub( CamPosn ); ViewVector.Normalize(); 
 
-   SetVisCone( ViewVector, CamPosn, pCam->GetFieldOfView()/1.87f );//this tweak was done to account for the pop-in along the diagonal, especially evident in the interiors//0.8726645f ); // 50 degrees 1.745329f ); //100 degrees
+   // The cone must cover the view that is actually drawn: with Hor+ widescreen
+   // (tCamera::EnableHorPlus) the effective FOV is wider than the authored
+   // one, and culling with the authored FOV would make objects in the extra
+   // side strips pop in and out. Without Hor+ the two are identical.
+   SetVisCone( ViewVector, CamPosn, pCam->GetEffectiveFOV()/1.87f );//this tweak was done to account for the pop-in along the diagonal, especially evident in the interiors//0.8726645f ); // 50 degrees 1.745329f ); //100 degrees
 
    ViewVector.Mult( mDrawDist / 2.0f );
    ViewVector.Add( CamPosn );
@@ -2329,8 +2333,11 @@ void WorldScene::BuildFrustumPlanes( tPointCamera* pCam, FixedArray<rmt::Vector4
 
 //    Plane cameraPlanes[6];
 
-    // camera parameters
-    float fov, aspect; pCam->GetFOV( &fov, &aspect ); //fov = fov/1.5f;
+    // camera parameters: the effective (drawn) frustum, which is wider than
+    // the authored one when Hor+ widescreen is enabled on the camera, so the
+    // planes do not cut off the extra side strips (identical without Hor+)
+    float fov = pCam->GetEffectiveFOV(); //fov = fov/1.5f;
+    float aspect = pCam->GetEffectiveAspectRatio();
     //float aspect = 1.333f; // TODO : shouldn't be hardcoded
 
     float nearPlane = pCam->GetNearPlane();

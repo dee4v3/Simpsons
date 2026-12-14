@@ -13,6 +13,17 @@ const char* DYNAMIC_RESOURCES_DIR = "art\\frontend\\dynaload\\images\\";
 
 const float WIN_TO_P3D_POINT_SCALE_FACTOR = 2.0f;
 
+// The front end and HUD (Scrooby) are authored on a 640x480 canvas that is
+// stretched to fill the whole window, whatever the window's shape. The cursor
+// is drawn with the GUI camera's 4:3 aspect and the hotspots are hit-tested
+// in Scrooby's 640x480 space, so the vertical mouse position must be
+// normalised with this canvas aspect, not the window's: with the window
+// aspect, a 16:9 window would map the mouse onto only the middle 75% of the
+// menu's height.
+const float GUI_CANVAS_WIDTH = 640.0f;
+const float GUI_CANVAS_HEIGHT = 480.0f;
+const float GUI_CANVAS_ASPECT = GUI_CANVAS_WIDTH / GUI_CANVAS_HEIGHT;
+
 /******************************************************************************
     Construction/Destruction
 *****************************************************************************/
@@ -83,9 +94,10 @@ void FEMouse::Move( int mouseX, int mouseY, long screenWidth, long screenHeight 
     // From ( -1 to 1 ) on the major axis and ( -height/width to -height/width ) on the minor.
     // We must scale the incoming coordinates and offset them to the center.  
     // We must also handle the difference in width and height, to compensate for the aspect 
-    // ratio of the display.
+    // ratio of the GUI canvas, which is stretched over the whole window (see GUI_CANVAS_ASPECT).
+    // On a 4:3 window this is the same as the window's aspect ratio.
 
-    const float ASPECT = (float)screenWidth/(float)screenHeight; // The screen aspect ratio.
+    const float ASPECT = GUI_CANVAS_ASPECT;
 
     float deltaX = ( (mouseX/( screenWidth/WIN_TO_P3D_POINT_SCALE_FACTOR )) - 1.0f );
     float deltaY = ( 1.0f - (mouseY/(screenHeight/WIN_TO_P3D_POINT_SCALE_FACTOR)))/ASPECT;

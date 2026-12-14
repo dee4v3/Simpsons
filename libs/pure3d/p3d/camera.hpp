@@ -23,10 +23,49 @@ public:
     tCamera(tCamera*);
 
     // field of view
+    //
+    // fov is the HORIZONTAL field of view in radians and aspect is the width
+    // divided by the height of the view (the projection uses
+    // halfWidth = tan(fov/2) * near and halfHeight = halfWidth / aspect).
+    // These are the AUTHORED values, as the view was designed for a 4:3
+    // display. GetFOV, GetFieldOfView and GetAspectRatio always return them
+    // unchanged, so code that reads them back and sets them again stays
+    // stable whether or not Hor+ (below) is enabled.
     virtual void  SetFOV (float  fov, float aspect);   
     virtual void  GetFOV (float* fov, float* aspect);  
     float GetFieldOfView(void) { return fov; }
     float GetAspectRatio(void) { return aspect; }
+
+    // Hor+ widescreen (opt-in, off by default)
+    //
+    // When enabled, the camera keeps the authored VERTICAL field of view and
+    // widens the horizontal one to fill a display that is wider than 4:3,
+    // instead of stretching the 4:3 image sideways. With
+    //     k = (displayWidth / displayHeight) / (4 / 3)
+    // the EFFECTIVE values are
+    //     effectiveAspect = aspect * k
+    //     effectiveFov    = 2 * atan(k * tan(fov / 2))
+    // so tan(effectiveFov / 2) / effectiveAspect == tan(fov / 2) / aspect,
+    // i.e. the vertical field of view is unchanged. Example: the 78 degree
+    // gameplay camera becomes about 94.4 degrees wide at 16:9, 88.4 at 16:10
+    // and 110.4 at 2560x1080 (21:9), while staying about 62.5 degrees tall.
+    // A display narrower than 4:3 (5:4, k = 0.9375) keeps the same vertical
+    // view and is about 74.4 degrees across, instead of a squashed image.
+    //
+    // The effective values are used only for the projection (SetState), the
+    // clip planes, PointClipCode, SphereVisibleCamera and the camera <-> view
+    // conversions. k is taken from the current display on every SetFOV and
+    // SetState, so a resolution change applies on the next frame. With Hor+
+    // disabled, or on a 4:3 display (k == 1), the effective values are
+    // exactly the authored ones and every result is unchanged.
+    //
+    // Enable it only for cameras whose view fills the screen width and was
+    // authored for a 4:3 screen (the world gameplay and cut-scene cameras),
+    // not for cameras that draw into a fixed-shape window such as the HUD map.
+    void  EnableHorPlus(bool enable);
+    bool  IsHorPlusEnabled(void) { return horPlusEnabled; }
+    float GetEffectiveFOV(void) { return effectiveFov; }
+    float GetEffectiveAspectRatio(void) { return effectiveAspect; }
 
     // near and far clipping planes
     virtual void SetNearPlane(float);
@@ -74,10 +113,17 @@ protected:
     virtual ~tCamera();
     virtual void Update(void);
 
-    float fov;
-    float aspect;
+    // Recomputes the effective field of view and aspect from the authored
+    // ones and the current display, then the projection scale and clip
+    // planes that depend on them.
+    void UpdateEffectiveFOV(void);
+
+    float fov;      // authored horizontal field of view (radians)
+    float aspect;   // authored width / height
+
     float nearPlane, farPlane;
 
+    // derived from the EFFECTIVE field of view and aspect
     float fovScaleX,fovScaleY;
     float leftPlaneX, leftPlaneZ;
     float rightPlaneX, rightPlaneZ;
@@ -88,6 +134,12 @@ protected:
     rmt::Matrix cameraToWorld;
 
     bool updated;
+
+    // Hor+ widescreen state (see EnableHorPlus)
+    bool  horPlusEnabled;   // opt-in flag, false by default
+    float horPlusScale;     // the display scale k the effective values were computed with
+    float effectiveFov;     // horizontal field of view used for projection and culling
+    float effectiveAspect;  // width / height used for projection and culling
 };
 
 class tCameraLoader : public tSimpleChunkHandler

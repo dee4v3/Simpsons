@@ -30,6 +30,72 @@
 
 extern bool inLoop;
 
+#ifdef RAD_WIN32
+
+//=============================================================================
+// FitMovieToDisplay (Win32)
+//=============================================================================
+// Scales a movieWidth x movieHeight movie uniformly to the largest size that
+// fits entirely on a displayWidth x displayHeight back buffer, and centres it.
+//
+// The original scale was displayWidth / movieWidth (fit to width). That
+// cropped the top and bottom of the 640x480 movies on any display wider than
+// 4:3 (180 pixels each at 1920x1080). Using the smaller of the two scales
+// pillarboxes them instead. On 4:3 and narrower displays the width is the
+// limiting side, so the result there is exactly the original one.
+//
+// Outputs: the scale and the top-left corner of the movie in pixels.
+//=============================================================================
+
+static void FitMovieToDisplay
+(
+    unsigned int movieWidth,
+    unsigned int movieHeight,
+    int displayWidth,
+    int displayHeight,
+    float* pMultiplier,
+    int* pPosX,
+    int* pPosY
+)
+{
+    float scaleToWidth = ( float ) displayWidth / ( float ) movieWidth;
+    float scaleToHeight = ( float ) displayHeight / ( float ) movieHeight;
+
+    // the smaller scale fits both sides; on a tie keep the original's width scale
+    *pMultiplier = ( scaleToHeight < scaleToWidth ) ? scaleToHeight : scaleToWidth;
+
+    *pPosX = (int) ( ( displayWidth - movieWidth * *pMultiplier ) / 2.0f );
+    *pPosY = (int) ( ( displayHeight - movieHeight * *pMultiplier ) / 2.0f );
+}
+
+// A gap narrower than this (in pixels) on both axes counts as the movie
+// covering the display, so a 4:3 display, which the movie fills up to
+// rounding, never gets the extra clear.
+static const float MOVIE_BAR_MIN_PIXELS = 0.5f;
+
+//=============================================================================
+// MovieLeavesBars (Win32)
+//=============================================================================
+// True if the scaled movie leaves part of the display uncovered (pillarbox
+// bars on a wide display, letterbox bars on 5:4), so the area around it has
+// to be cleared.
+//=============================================================================
+
+static bool MovieLeavesBars
+(
+    unsigned int movieWidth,
+    unsigned int movieHeight,
+    float multiplier,
+    int displayWidth,
+    int displayHeight
+)
+{
+    return ( movieWidth * multiplier + MOVIE_BAR_MIN_PIXELS < ( float ) displayWidth ) ||
+           ( movieHeight * multiplier + MOVIE_BAR_MIN_PIXELS < ( float ) displayHeight );
+}
+
+#endif // RAD_WIN32
+
 //=============================================================================
 // radMovieRenderStrategyBink::radMovieRenderStrategyBink
 //=============================================================================
@@ -160,15 +226,22 @@ void radMovieRenderStrategyBink::ChangeParameters( unsigned int width, unsigned 
         m_MovieWidth = width;
         m_MovieHeight = height;
 
+        #ifdef RAD_WIN32
+
+        // Fit the whole movie on the display, centred. Render refreshes this
+        // every frame, because this strategy lives as long as the movie
+        // player and the resolution can change between movies.
+        FitMovieToDisplay( m_MovieWidth, m_MovieHeight,
+                           p3d::display->GetWidth( ), p3d::display->GetHeight( ),
+                           &m_DisplayMultiplier, &m_MoviePosX, &m_MoviePosY );
+
+        #else
+
         // Assume that we'll fill the screen
         if ( (unsigned int) p3d::display->GetWidth( ) >= m_MovieWidth )
         {
-            #ifdef RAD_WIN32
-            m_DisplayMultiplier = (float) p3d::display->GetWidth( ) / ( float ) m_MovieWidth;
-            #else
             m_DisplayMultiplier = (float)width / (float)p3d::display->GetWidth();
             m_DisplayMultiplier *= m_DisplayMultiplier;
-            #endif
         }
         else
         {
@@ -177,6 +250,8 @@ void radMovieRenderStrategyBink::ChangeParameters( unsigned int width, unsigned 
 
         m_MoviePosX = (int) ( ( p3d::display->GetWidth( ) - m_MovieWidth * m_DisplayMultiplier ) / 2.0f );
         m_MoviePosY = (int) ( ( p3d::display->GetHeight( ) - m_MovieHeight * m_DisplayMultiplier ) / 2.0f );
+
+        #endif // RAD_WIN32
 
         // How many tiles will this movie require?
 
@@ -260,6 +335,30 @@ bool radMovieRenderStrategyBink::Render( void )
     #endif
     p3d::pddi->SetCullMode(PDDI_CULL_NONE);
     
+    #ifdef RAD_WIN32
+    if( m_MovieWidth > 0 && m_MovieHeight > 0 )
+    {
+        int displayWidth = p3d::display->GetWidth( );
+        int displayHeight = p3d::display->GetHeight( );
+
+        // Re-fit to the current display, so a resolution change made since
+        // ChangeParameters does not draw the movie at the old size.
+        FitMovieToDisplay( m_MovieWidth, m_MovieHeight, displayWidth, displayHeight,
+                           &m_DisplayMultiplier, &m_MoviePosX, &m_MoviePosY );
+
+        // Black out the bars around a movie that does not cover the whole
+        // display; nothing else is meant to show there while a movie plays,
+        // so they would show whatever the back buffer last held. The device
+        // projection set above uses a viewport covering the whole back
+        // buffer, which is the area Clear affects, and PopState below
+        // restores the clear colour.
+        if( MovieLeavesBars( m_MovieWidth, m_MovieHeight, m_DisplayMultiplier, displayWidth, displayHeight ) )
+        {
+            p3d::pddi->SetClearColour( tColour( 0, 0, 0 ) );
+            p3d::pddi->Clear( PDDI_BUFFER_COLOUR );
+        }
+    }
+    #endif // RAD_WIN32
 
     // Note: A faster render strategy is possible...
     //

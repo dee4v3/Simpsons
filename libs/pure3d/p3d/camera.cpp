@@ -7,8 +7,49 @@
 #include <p3d/context.hpp>
 #include <p3d/utility.hpp>
 
+//-----------------------------------------------------------------------------
+// Hor+ widescreen support (see tCamera::EnableHorPlus in camera.hpp)
+//-----------------------------------------------------------------------------
+
+// The display shape that every authored field of view and aspect assume.
+static const int HORPLUS_AUTHORED_DISPLAY_ASPECT_WIDTH  = 4;
+static const int HORPLUS_AUTHORED_DISPLAY_ASPECT_HEIGHT = 3;
+
+// Returns k = (displayWidth / displayHeight) / (4 / 3): how much wider the
+// current display is than a 4:3 display of the same height. It is exactly 1
+// for every 4:3 mode (compared in integers, so there is no rounding) and
+// while there is no display, so a Hor+ camera then matches the original
+// bit for bit.
+static float GetHorPlusDisplayScale(void)
+{
+    if(!p3d::display)
+    {
+        return 1.0f;
+    }
+
+    int width = p3d::display->GetWidth();
+    int height = p3d::display->GetHeight();
+    if((width <= 0) || (height <= 0))
+    {
+        return 1.0f;
+    }
+
+    // (width / height) / (4 / 3) == (width * 3) / (height * 4)
+    int scaledWidth = width * HORPLUS_AUTHORED_DISPLAY_ASPECT_HEIGHT;
+    int scaledHeight = height * HORPLUS_AUTHORED_DISPLAY_ASPECT_WIDTH;
+    if(scaledWidth == scaledHeight)
+    {
+        return 1.0f;
+    }
+
+    return (float)scaledWidth / (float)scaledHeight;
+}
+
 tCamera::tCamera()
 {
+    // must be set before SetFOV, which computes the effective values from it
+    horPlusEnabled = false;
+
     bool widescreen = p3d::display ? p3d::display->IsWidescreen() : false;
     SetFOV(rmt::DegToRadian(90.0f), widescreen  ? (16.0f / 9.0f) : (4.0f / 3.0f));
 
@@ -23,6 +64,9 @@ tCamera::tCamera()
 
 tCamera::tCamera(tCamera* other) : tEntity(other)
 {
+    // a copy keeps the Hor+ choice; set before SetFOV, which uses it
+    horPlusEnabled = other->IsHorPlusEnabled();
+
     SetFOV(other->GetFieldOfView(), other->GetAspectRatio());
 
     SetNearPlane(other->GetNearPlane());
@@ -43,10 +87,41 @@ tCamera::~tCamera()
 
 void tCamera::SetFOV(float newFov, float newAspect)
 {
+    // store the authored values as given; GetFOV returns exactly these
     fov = newFov;
     aspect = newAspect;
 
-    fovScaleX = 1.0f / rmt::Tan(fov * 0.5f);
+    UpdateEffectiveFOV();
+}
+
+void tCamera::EnableHorPlus(bool enable)
+{
+    horPlusEnabled = enable;
+    UpdateEffectiveFOV();
+}
+
+void tCamera::UpdateEffectiveFOV(void)
+{
+    horPlusScale = horPlusEnabled ? GetHorPlusDisplayScale() : 1.0f;
+
+    if(horPlusScale == 1.0f)
+    {
+        // Hor+ disabled or a 4:3 display: the authored values, untouched
+        effectiveFov = fov;
+        effectiveAspect = aspect;
+    }
+    else
+    {
+        // Hor+: keep the vertical field of view and scale the width of the
+        // view by k (fov is horizontal, so it is the tangent that scales)
+        effectiveFov = 2.0f * rmt::ATan(horPlusScale * rmt::Tan(fov * 0.5f));
+        effectiveAspect = aspect * horPlusScale;
+    }
+
+    // Everything below describes the frustum that is actually drawn, so it
+    // uses the effective values (identical to the original when they equal
+    // the authored ones).
+    fovScaleX = 1.0f / rmt::Tan(effectiveFov * 0.5f);
     fovScaleY = fovScaleX;
 //  Note: Made fovScaleY = fovScaleX because it seems to mess up the world to device calculations.
 //        To see this effect just draw a quad in world space and then transform the verticies into
@@ -54,8 +129,8 @@ void tCamera::SetFOV(float newFov, float newAspect)
 //        and they won't match up.
 //  fovScaleY = fovScaleX * aspect;
 
-    float fovy = rmt::ATan(rmt::Tan(fov/2.0f) / aspect);
-    float fovx = fov/2;
+    float fovy = rmt::ATan(rmt::Tan(effectiveFov/2.0f) / effectiveAspect);
+    float fovx = effectiveFov/2;
 
     float sx = rmt::Sin(fovx);
     float cx = rmt::Cos(fovx);
@@ -257,6 +332,8 @@ unsigned tCamera::PointClipCode(const rmt::Vector& cameraSpacePoint)
     //fovScaleX = rmt::DegToRadian(90.0f) / fov;
     //fovScaleY = rmt::DegToRadian(90.0f) / fov;
 
+    // the effective (drawn) frustum, like fovScaleX/fovScaleY, so points in
+    // the side strips a Hor+ camera adds are not clipped
     float x = cameraSpacePoint.x * fovScaleX;
     float y = cameraSpacePoint.y * fovScaleY;
     float z = cameraSpacePoint.z;
@@ -264,8 +341,8 @@ unsigned tCamera::PointClipCode(const rmt::Vector& cameraSpacePoint)
     if(z > farPlane) clip |= CLIP_FAR;
     else if(z < nearPlane) clip |= CLIP_NEAR;
     
-    if((y * aspect) > z) clip |= CLIP_TOP;
-    else if((-y * aspect) > z) clip |= CLIP_BOTTOM;
+    if((y * effectiveAspect) > z) clip |= CLIP_TOP;
+    else if((-y * effectiveAspect) > z) clip |= CLIP_BOTTOM;
 
     if(x > z) clip |= CLIP_RIGHT;
     else if(-x > z) clip |= CLIP_LEFT;
@@ -303,7 +380,17 @@ void tCamera::SetState(void)
     if(!updated)
         Update();
 
-    p3d::pddi->SetCamera(nearPlane,farPlane,fov,aspect);
+    // A Hor+ camera follows the display shape. Cameras that are not set
+    // every frame (cut-scene cameras are set once, when loaded) would
+    // otherwise keep the shape from before a resolution change.
+    if(horPlusEnabled && (GetHorPlusDisplayScale() != horPlusScale))
+    {
+        UpdateEffectiveFOV();
+    }
+
+    // the projection uses the effective values: the authored ones unless
+    // Hor+ widens the view
+    p3d::pddi->SetCamera(nearPlane,farPlane,effectiveFov,effectiveAspect);
 }
 
 void tCamera::Update()

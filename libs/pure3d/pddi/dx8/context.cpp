@@ -123,10 +123,12 @@ public:
         context->GetDisplay()->GetD3DDevice()->SetRenderState(D3DRS_MULTISAMPLEMASK,mask);
     }
     
-    // ziemek - temp fix to get dx8 building.
+    // Samples per pixel the display is actually using (0 = no
+    // multisampling). This can be lower than the game asked for when the
+    // device does not support the requested level.
     int GetAntiAliasMode(void)
     {
-        return 0;
+        return context->GetDisplay()->GetMultiSampleCount();
     }
 
 protected:
@@ -1185,11 +1187,23 @@ void d3dContext::SetFog(pddiColour colour, float start, float end)
 
 unsigned d3dContext::SetRenderTarget(pddiTexture* texture)
 {
-    IDirect3DSurface9* depth;
+    // The depth buffer bound now (NULL while a texture is the target with
+    // multisampling on; see below).
+    IDirect3DSurface9* depth = NULL;
     d3d->GetDepthStencilSurface(&depth);
 
     if (!texture)
     {
+        // Back from a texture with multisampling on: bind the auto depth
+        // buffer the display was holding again.
+        IDirect3DSurface9* parked = display->UnparkAutoDepthSurface();
+        if (parked)
+        {
+            if (depth)
+                depth->Release();
+            depth = parked;
+        }
+
         LPDIRECT3DSURFACE9 backBuffer = NULL;
         d3d->GetBackBuffer(0,0, D3DBACKBUFFER_TYPE_MONO,&backBuffer);
         d3d->SetRenderTarget(0,backBuffer);
@@ -1198,6 +1212,20 @@ unsigned d3dContext::SetRenderTarget(pddiTexture* texture)
     }
     else
     {
+        // With multisampling (anti-aliasing) on, the auto depth buffer is
+        // multisampled, and D3D9 only lets a render target use a depth buffer
+        // of the same multisample type. Render-target textures are never
+        // multisampled, so a texture target gets no depth buffer, and the
+        // display holds the auto depth buffer until the back buffer is the
+        // target again. (Only pure3d's transition manager renders to a texture,
+        // and the PC game never uses it.) With multisampling off the current
+        // depth buffer stays bound, as before.
+        if (depth && (display->GetMultiSampleCount() > 0))
+        {
+            display->ParkAutoDepthSurface(depth);   // takes over our reference
+            depth = NULL;
+        }
+
         d3dTexture* tex = (d3dTexture*)texture;
         PDDIASSERT(tex->IsRenderTarget());
         LPDIRECT3DSURFACE9 surface;
@@ -1209,7 +1237,8 @@ unsigned d3dContext::SetRenderTarget(pddiTexture* texture)
         }
         surface->Release();
     }
-    depth->Release();
+    if (depth)
+        depth->Release();
     return 0;
 }
 
