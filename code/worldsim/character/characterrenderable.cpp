@@ -9,6 +9,7 @@
 #include <p3d/view.hpp>
 #include <pddi/pddi.hpp>
 #include <camera/supercammanager.h>
+#include <camera/supercamcentral.h>
 #include <contexts/bootupcontext.h>
 
 // Hack.
@@ -146,19 +147,51 @@ Return:         void
 void CharacterRenderable::Display( rmt::Vector iPosn, tPose* pose )
 {
 BEGIN_PROFILE("CharRender Cull")
-    tPointCamera* pCam = (tPointCamera*)GetSuperCamManager()->GetSCC(0)->GetCamera();
+    SuperCamCentral* scc = GetSuperCamManager()->GetSCC( 0 );
+    tPointCamera* pCam = (tPointCamera*)scc->GetCamera();
     rmt::Vector camPosn;
     pCam->GetPosition( &camPosn );
-    iPosn.Sub( iPosn, camPosn );
-    float sqrDistFromCam = iPosn.MagnitudeSqr();
+
+    rmt::Vector feetDelta;
+    feetDelta.Sub( iPosn, camPosn );
+    float sqrDistFromCam = feetDelta.MagnitudeSqr();
+
+    // iPosn (mSphere.centre) is at the character's feet; measure close-up camera
+    // distance to the closest point along the character's torso/head column so
+    // cameras behind the head fade accurately instead of measuring to the ground.
+    rmt::Vector closestBodyPos = iPosn;
+    closestBodyPos.y = rmt::Clamp( camPosn.y, iPosn.y + 0.4f, iPosn.y + 1.85f );
+    rmt::Vector bodyDelta;
+    bodyDelta.Sub( closestBodyPos, camPosn );
+    float sqrDistToBody = bodyDelta.MagnitudeSqr();
 END_PROFILE("CharRender Cull")
 
-    float dist = (pCam->GetNearPlane() + 1.5f);
-    dist *= dist;
+    // Smooth close-up fade when the camera is pushed close to a character in tight
+    // corners, replacing the abrupt single-frame pop-out.
+    float nearPlane = pCam->GetNearPlane();
+    SuperCam* activeCam = scc->GetActiveSuperCam();
+    bool isPCCam = ( activeCam != NULL && activeCam->GetType() == SuperCam::PC_CAM );
 
-    if ( sqrDistFromCam < dist )
+    float fadeStart = isPCCam ? ( nearPlane + 1.45f ) : ( nearPlane + 1.20f );
+    float fadeEnd   = isPCCam ? ( nearPlane + 0.40f ) : ( nearPlane + 0.40f );
+
+    if ( sqrDistToBody <= ( fadeEnd * fadeEnd ) )
     {
         return;
+    }
+
+    int effectiveAlpha = mFadeAlpha;
+    if ( sqrDistToBody < ( fadeStart * fadeStart ) )
+    {
+        float camDist = rmt::Sqrt( sqrDistToBody );
+        float t = rmt::Clamp( ( camDist - fadeEnd ) / ( fadeStart - fadeEnd ), 0.0f, 1.0f );
+        // Smoothstep curve for a gentle fade-out before near-plane clipping
+        float smoothT = t * t * ( 3.0f - 2.0f * t );
+        effectiveAlpha = ( mFadeAlpha * static_cast<int>( smoothT * 255.0f + 0.5f ) ) / 255;
+        if ( effectiveAlpha <= 2 )
+        {
+            return;
+        }
     }
 
     if( mbInAnyonesFrustrum )
@@ -183,7 +216,7 @@ END_PROFILE("CharRender Cull")
     BEGIN_PROFILE("CharRender Display")
         if ( mIsShocked == false )
         {
-            DisplayModel( pose );
+            DisplayModel( pose, effectiveAlpha );
         }
         else
         {
@@ -536,7 +569,7 @@ void CharacterRenderable::SetShadowColour( tColour colour )
     mShadowColour = colour;
 }
 
-void CharacterRenderable::DisplayModel( tPose* pose )
+void CharacterRenderable::DisplayModel( tPose* pose, int fadeAlpha )
 {
     tDrawablePose* draw = GetDrawable();
     if(draw)
@@ -550,7 +583,7 @@ void CharacterRenderable::DisplayModel( tPose* pose )
         }
         tShaderIntBroadcast blendAlpha( PDDI_SP_BLENDMODE, PDDI_BLEND_ALPHA );
         draw->ProcessShaders( blendAlpha );
-        tShaderIntBroadcast emissiveFade( PDDI_SP_EMISSIVEALPHA, mFadeAlpha );
+        tShaderIntBroadcast emissiveFade( PDDI_SP_EMISSIVEALPHA, fadeAlpha );
         draw->ProcessShaders( emissiveFade );
         draw->Display( pose );
     }

@@ -203,6 +203,7 @@ public:
     void SetInvertMouseY( bool bInvertMouseY )   { m_bInvertMouseY = bInvertMouseY;   }
     void SetForceFeedback( bool bForceFeedback ) { m_bForceFeedback = bForceFeedback; }
     void SetTutorialDisabled( bool bDisabled )   { m_bTutorialDisabled = bDisabled; }
+    void SetFreeOnFootCamera( bool bEnable )     { m_bFreeOnFootCamera = bEnable;     }
     void SetMouseSensitivityX( float fValue )    { m_fMouseSensitivityX = fValue;     }
     void SetMouseSensitivityY( float fValue )    { m_fMouseSensitivityY = fValue;     }
     void SetWheelSensitivityX( float fValue )    { m_fWheelSensitivityX = fValue;     }
@@ -213,6 +214,7 @@ public:
     bool  IsMouseYInverted()     const { return m_bInvertMouseY;      }
     bool  IsForceFeedbackOn()    const { return m_bForceFeedback;     }
     bool  IsTutorialDisabled()   const { return m_bTutorialDisabled;  }
+    bool  IsFreeOnFootCameraOn() const { return m_bFreeOnFootCamera;  }
 
     float GetMouseSensitivityX() const { return m_fMouseSensitivityX; }
     float GetMouseSensitivityY() const { return m_fMouseSensitivityY; }
@@ -286,6 +288,7 @@ private:
          m_bInvertMouseY,
          m_bForceFeedback;
     bool m_bTutorialDisabled;
+    bool m_bFreeOnFootCamera;
 
     float m_fMouseSensitivityX,
           m_fMouseSensitivityY,

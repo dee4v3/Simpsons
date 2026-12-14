@@ -231,6 +231,10 @@ public:
     static InputManager* GetInstance( void );
     static void DestroyInstance( void );
 
+    // Whether the singleton exists. Windows can deliver mouse messages before
+    // it is created and after it is destroyed.
+    static bool HasInstance( void ) { return spInstance != NULL; }
+
     // set everything up
     void Init();
     

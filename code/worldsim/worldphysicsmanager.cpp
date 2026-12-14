@@ -478,7 +478,12 @@ MEMTRACK_PUSH_GROUP( "WorldPhysicsManager" );
     // only need slots for shit that is in existence simultaneously
     
     // 10 is probably enough
-    mMaxVehicles = 15;
+    //mMaxVehicles = 15;
+
+    // PC port: every active vehicle takes one of these slots, and running
+    // out fires a release assert, so match the active vehicle list. This
+    // must agree with sim::CollisionAreaListSize (simlistinitsize.hpp).
+    mMaxVehicles = VehicleCentral::MAX_ACTIVE_VEHICLES;
 
     // 12 - 15 would probably be enough
     mMaxChars = 18; 

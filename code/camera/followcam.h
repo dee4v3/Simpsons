@@ -174,6 +174,17 @@ private:
 
     float mXAxis;
 
+#ifdef RAD_WIN32
+    // World-space free mouse-look orbit state while driving (auto-recenters when driving idle)
+    float mMouseWorldXZ;
+    float mMouseWorldY;
+    float mMouseLookIdleTime;
+    float mMouseWallDist;
+    bool  mMouseLookActive;
+
+    void ResetMouseLook( bool flushInput );
+#endif
+
     //These functions are to allow real-time control of the settings of 
     //the supercam.
     virtual void OnRegisterDebugControls();
@@ -302,21 +313,7 @@ inline void FollowCam::SetCollisionOffset( const rmt::Vector* offset, unsigned i
 //
 //*****************************************************************************
 
-//=============================================================================
-// FollowCam::OnInit
-//=============================================================================
-// Description: Comment
-//
-// Parameters:  ()
-//
-// Return:      void 
-//
-//=============================================================================
-inline void FollowCam::OnInit()
-{
-    InitMyController();
-    mUnstableDelayTimeLeft = 0;
-}
+// FollowCam::OnInit is implemented in followcam.cpp
 
 #endif //FOLLOWCAM_H
 

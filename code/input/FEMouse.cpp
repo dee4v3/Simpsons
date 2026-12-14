@@ -54,6 +54,36 @@ FEMouse::~FEMouse()
     m_pCursor = NULL;
 }
 
+//==============================================================================
+// GetCurrentGuiWindow
+//==============================================================================
+// Description: The GUI window the mouse acts on, if there is one yet. Mouse
+//              messages arrive from the moment the game window is shown, but
+//              the GUI system, its managers and their windows are only built
+//              during boot-up, so a click while the game is starting found no
+//              window and crashed.
+//
+// Parameters:  None.
+//
+// Return:      The current window, or NULL if the GUI has none yet.
+//
+//==============================================================================
+static CGuiWindow* GetCurrentGuiWindow()
+{
+    if( !CGuiSystem::HasInstance() )
+    {
+        return NULL;
+    }
+
+    CGuiManager* pCurrentManager = GetGuiSystem()->GetCurrentManager();
+    if( pCurrentManager == NULL )
+    {
+        return NULL;
+    }
+
+    return pCurrentManager->GetCurrentWindow();
+}
+
 void FEMouse::InitMouseCursor( tDrawable* pCursor )
 {
     m_pCursor->Set( pCursor );
@@ -115,7 +145,11 @@ void FEMouse::Update()
     if( ingame || bLoading ) return;
     if( !m_pCursor->IsVisible() ) return;
 
-    CGuiWindow* pCurrentWindow = GetGuiSystem()->GetCurrentManager()->GetCurrentWindow();
+    CGuiWindow* pCurrentWindow = GetCurrentGuiWindow();
+    if( pCurrentWindow == NULL )
+    {
+        return;
+    }
     CGuiMenu* pCurrentMenu = pCurrentWindow->HasMenu();
     if( !pCurrentMenu || (pCurrentMenu && !pCurrentMenu->HasSelectionBeenMade()) )//m_bSelectable )
     {
@@ -188,10 +222,17 @@ void FEMouse::Update()
     m_pCursor->Render();
 }
 
-void FEMouse::ButtonDown( eFEMouseButton buttonType ) 
-{ 
+void FEMouse::ButtonDown( eFEMouseButton buttonType )
+{
+    // ignore clicks until the GUI has a window to click on
+    CGuiWindow* pCurrentWindow = GetCurrentGuiWindow();
+    if( pCurrentWindow == NULL )
+    {
+        return;
+    }
+
     // don't allow clicking when selectable not on
-    CGuiMenu* pCurrentMenu = GetGuiSystem()->GetCurrentManager()->GetCurrentWindow()->HasMenu();
+    CGuiMenu* pCurrentMenu = pCurrentWindow->HasMenu();
     if( !(!pCurrentMenu || (pCurrentMenu && !pCurrentMenu->HasSelectionBeenMade())) )//!m_bSelectable )
     {
         return;
@@ -233,8 +274,15 @@ void FEMouse::ButtonDown( eFEMouseButton buttonType )
 
 void FEMouse::ButtonUp( enum eFEMouseButton buttonType )
 {
+    // ignore clicks until the GUI has a window to click on
+    CGuiWindow* pCurrentWindow = GetCurrentGuiWindow();
+    if( pCurrentWindow == NULL )
+    {
+        return;
+    }
+
     // don't allow clicking when selectable not on
-    CGuiMenu* pCurrentMenu = GetGuiSystem()->GetCurrentManager()->GetCurrentWindow()->HasMenu();
+    CGuiMenu* pCurrentMenu = pCurrentWindow->HasMenu();
     if( !(!pCurrentMenu || (pCurrentMenu && !pCurrentMenu->HasSelectionBeenMade())) )//!m_bSelectable )
     {
         return;
@@ -264,7 +312,13 @@ void FEMouse::ButtonUp( enum eFEMouseButton buttonType )
     // at this point, the hotspot we're currently on matches the
     // one we were at when we pressed the left mouse button... so click!
     CGuiUserInputHandler* userInputHandler = GetGuiSystem()->GetUserInputHandler( 0 );
-    switch( m_hotSpotType ) 
+    if( userInputHandler == NULL )
+    {
+        // no input handler is registered yet, so there is nothing to click
+        m_button[ BUTTON_LEFT ] = BUTTON_IDLE;
+        return;
+    }
+    switch( m_hotSpotType )
     {
     case HOTSPOT_BUTTON:
         userInputHandler->Select();

@@ -77,8 +77,6 @@ const unsigned int TrafficManager::MILLISECONDS_POPULATE_WORLD = 3000;
 
 const unsigned int MILLISECONDS_STUNNED_AFTER_DEACTIVATED = 3000;
 
-const int MAX_TRAFFIC = 5;
-
 // Define all the swatch colours here...
 TrafficManager::SwatchColour TrafficManager::sSwatchColours[] =
 {
@@ -658,11 +656,11 @@ BEGIN_PROFILE( "Traffic Man: Add" );
                     lane = road->GetLane( j );
                     nDesiredDensity = lane->GetDensity(); 
 
-                    // HACK:
-                    // We only have 5 traffic cars man c'mon... 
-                    if(nDesiredDensity > 2 )
+                    // Cap how many cars one lane takes, so a single road
+                    // can't soak up the whole pool.
+                    if( nDesiredDensity > MAX_TRAFFIC_PER_LANE )
                     {
-                        nDesiredDensity = 2;
+                        nDesiredDensity = MAX_TRAFFIC_PER_LANE;
                     }
 
                     // we add vehicle only if number on the lane < expected density 
@@ -694,13 +692,14 @@ BEGIN_PROFILE( "Traffic Man: Add" );
                         for( int k=0; k<numIntersections; k++ )
                         {
                             // HACK:
-                            // Designers want maxtraffic to be always 5 if you're on foot
-                            // unless mMaxTraffic is actually 0, in which case, we leave at 
-                            // zero.
+                            // Designers want the full traffic pool if you're on foot
+                            // unless mMaxTraffic is actually 0, in which case, we leave at
+                            // zero. (This used MAX_TRAFFIC_MODEL_GROUPS, which only
+                            // worked because it was larger than the old 5-car pool.)
                             int maxTrafficToUse = mMaxTraffic;
-                            if( mMaxTraffic > 0 && !avatar->IsInCar()) 
+                            if( mMaxTraffic > 0 && !avatar->IsInCar())
                             {
-                                maxTrafficToUse = MAX_TRAFFIC_MODEL_GROUPS;
+                                maxTrafficToUse = MAX_TRAFFIC;
                             }
 
                             if( mNumTraffic < maxTrafficToUse )
@@ -1317,8 +1316,23 @@ void TrafficManager::SwapInTrafficHusk( Vehicle* vehicle )
 
 }
 
+//=============================================================================
+// TrafficManager::SetMaxTraffic
+//=============================================================================
+// Description: Sets how many traffic cars may be out at once.
+//
+// Parameters:  n - the limit as the mission scripts give it, on the scale of
+//                  the original SCRIPTED_MAX_TRAFFIC-car pool. It is scaled
+//                  up to the MAX_TRAFFIC pool, so a script's 5 means the whole
+//                  pool and its 2 still means "light traffic".
+//
+// Return:      void
+//
+//=============================================================================
 void TrafficManager::SetMaxTraffic( int n )
 {
+    n = n * MAX_TRAFFIC / SCRIPTED_MAX_TRAFFIC;
+
     if( n < 0 )
     {
         n = 0;
@@ -1385,8 +1399,27 @@ Vehicle* TrafficManager::InitRandomVehicle()
 
     Vehicle* newV = NULL;
 
+    TrafficModelGroup* group = &mTrafficModelGroups[mCurrTrafficModelGroup];
+    int numModels = group->GetNumModels();
+
+    // The level scripts give each model a max instance count written for the
+    // original SCRIPTED_MAX_TRAFFIC-car pool, so the counts only add up to
+    // about that many cars. Scale every model's count by the same whole
+    // number so the group can fill the MAX_TRAFFIC pool and keeps the
+    // level's mix of models.
+    int groupMaxInstances = 0;
+    for( int i=0; i<numModels; i++ )
+    {
+        groupMaxInstances += group->GetTrafficModel( i )->mMaxInstances;
+    }
+    int instanceScale = 1;
+    if( groupMaxInstances > 0 && groupMaxInstances < MAX_TRAFFIC )
+    {
+        // round up, so the scaled counts cover the whole pool
+        instanceScale = (MAX_TRAFFIC + groupMaxInstances - 1) / groupMaxInstances;
+    }
+
     // randomly choose a model index
-    int numModels = mTrafficModelGroups[mCurrTrafficModelGroup].GetNumModels();
     int modelIndex = rand() % numModels;
 
     TrafficModel* tm = NULL;
@@ -1396,8 +1429,8 @@ Vehicle* TrafficManager::InitRandomVehicle()
     int count = 0;
     while( count < numModels )
     {
-        tm = mTrafficModelGroups[mCurrTrafficModelGroup].GetTrafficModel( modelIndex );
-        if( tm->mNumInstances >= tm->mMaxInstances )
+        tm = group->GetTrafficModel( modelIndex );
+        if( tm->mNumInstances >= tm->mMaxInstances * instanceScale )
         {
             modelIndex = (modelIndex+1) % numModels;
             count++;
@@ -1415,7 +1448,7 @@ Vehicle* TrafficManager::InitRandomVehicle()
         sprintf( message, "DOH! Can't initialize a traffic car \"%s\" because\n"
             "we already have %d of max %d instances allowed.\n"
             "See leveli.mfk to increase the max allowed for this model\n",
-            tm->mModelName, tm->mNumInstances, tm->mMaxInstances );
+            tm->mModelName, tm->mNumInstances, tm->mMaxInstances * instanceScale );
 
         rTuneAssertMsg( false, message );
         return NULL;
