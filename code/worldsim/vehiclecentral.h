@@ -104,7 +104,12 @@ class VehicleCentral : public LoadingManager::ProcessRequestsCallback
         void Update(float dt);
         void PreCollisionPrep(float dt, bool firstSubstep);
 
-        enum { MAX_ACTIVE_VEHICLES = 30 };
+        // Shared by every vehicle in the world: player, traffic, parked,
+        // chase, mission AI and husks. It also sizes the queue of vehicles
+        // waiting for their .con script, which has to hold the whole
+        // traffic pool at once when gameplay starts. Was 30; raised for the
+        // 20-car traffic pool (TrafficManager::MAX_TRAFFIC).
+        enum { MAX_ACTIVE_VEHICLES = 48 };
 
         static int GetMaxActiveVehicles() {return MAX_ACTIVE_VEHICLES;}
 

@@ -77,10 +77,13 @@ AiVehicleController* VehicleCentral::spGenericAI = NULL;
 //  free (moment) cars 1-2 (?)
 // This is too many (23). At 17KB per Vehicle instance + 35KB Husk model, 
 // it would total between 420 and 500 KB... Unacceptable.
-// So we have forced the other systems to deal safely with not having 
+// So we have forced the other systems to deal safely with not having
 // husks available when they need it (RequestHusk may return NULL)
-// 
-const int MAX_HUSKS = 5;
+//
+// PC port: raised from 5 to 10 for the larger traffic pool. Memory is not
+// a concern on PC, and more traffic means more cars get wrecked.
+//
+const int MAX_HUSKS = 10;
 
 
 //=============================================================================

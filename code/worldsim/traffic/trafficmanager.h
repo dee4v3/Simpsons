@@ -191,8 +191,28 @@ private:
     float mDesiredTrafficSpeedKph;
 
     enum {
-        MAX_TRAFFIC_MODEL_GROUPS = 10, // Max # different groups of traffic models 
-        MAX_INTERSECTIONS = 5, // Max # intersections we'll be keeping track of (calling Update to)
+        // Size of the traffic car pool, all created when gameplay starts.
+        // The original game used 5. The PC port's larger spawn and remove
+        // radii cover about 4x the area, so the pool is 4x as large.
+        MAX_TRAFFIC = 20,
+
+        // Pool size the level and mission scripts were written for. Their
+        // per-model limits (AddTrafficModel) and SetMaxTraffic values are
+        // scaled by MAX_TRAFFIC / SCRIPTED_MAX_TRAFFIC.
+        SCRIPTED_MAX_TRAFFIC = 5,
+
+        // Most traffic cars we put on one lane, on top of the lane's own
+        // density from the road data. The original capped this at 2 for
+        // its 5-car pool.
+        MAX_TRAFFIC_PER_LANE = 4,
+
+        MAX_TRAFFIC_MODEL_GROUPS = 10, // Max # different groups of traffic models
+
+        // Max # intersections we'll be keeping track of (calling Update to).
+        // Each traffic car heads for at most one intersection a frame, so
+        // the pool size is the most we can ever need.
+        MAX_INTERSECTIONS = MAX_TRAFFIC,
+
         NUM_SWATCH_COLOURS = 25, // # artist-defined swatch colours
         MAX_QUEUED_TRAFFIC_HORNS = 3
     };

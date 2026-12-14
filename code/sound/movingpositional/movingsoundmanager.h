@@ -79,7 +79,11 @@ class MovingSoundManager : public EventListener
         void toggleOverlayClip( Vehicle* vehiclePtr );
         const char* getPositionalSettingName( Vehicle* vehiclePtr, bool isMissionVehicle );
 
-        const static int NUM_TRAFFIC_SOUND_PLAYERS = 5;
+        // Traffic cars that spawn while every player is busy drive silently.
+        // Was 5 (the whole original traffic pool); raised for the 20-car
+        // pool. Each active player uses one clip player, out of the 60
+        // SimpsonsSoundPlayer allows.
+        const static int NUM_TRAFFIC_SOUND_PLAYERS = 10;
         TrafficSoundPlayer m_trafficPlayer[NUM_TRAFFIC_SOUND_PLAYERS];
 
         const static int NUM_AI_SOUND_PLAYERS = 5;
