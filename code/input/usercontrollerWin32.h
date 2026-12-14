@@ -219,6 +219,10 @@ public:
     float GetWheelSensitivityX() const { return m_fWheelSensitivityX; }
     float GetWheelSensitivityY() const { return m_fWheelSensitivityY; }
 
+    // Consume accumulated raw DirectInput mouse counts (sensitivity & invert applied, zero deadzone)
+    void ConsumeMouseLookDelta( float& outDx, float& outDy );
+    void ResetMouseLookDelta();
+
 protected:
 
     // These register our callbacks with the RadControllers.

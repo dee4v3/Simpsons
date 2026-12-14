@@ -183,6 +183,12 @@ m_bTutorialDisabled(true)
         mButtonDeadZones[ i ] = 0.10f;
         mButtonSticky[ i ] = false;
     }
+
+    // Mouse axes must not use an analog-stick deadzone
+    mButtonDeadZones[ InputManager::feMouseLeft ]  = 0.0f;
+    mButtonDeadZones[ InputManager::feMouseRight ] = 0.0f;
+    mButtonDeadZones[ InputManager::feMouseUp ]    = 0.0f;
+    mButtonDeadZones[ InputManager::feMouseDown ]  = 0.0f;
 	
     // Set up the controllers for each type.
 	m_pController[GAMEPAD] = new Gamepad();
@@ -254,6 +260,10 @@ void UserController::Create( int id )
 
 void UserController::SetGameState( unsigned state)
 {
+    if ( state != mGameState )
+    {
+        ResetMouseLookDelta();
+    }
     mGameState = state;
     for ( unsigned i = 0; i < Input::MaxMappables; i++ )
     {
@@ -1423,15 +1433,67 @@ void UserController::LoadFEMappings()
     m_pController[GAMEPAD]->SetMap( DIJOFS_POV(0), DIR_LEFT, InputManager::feMoveLeft );
 }
 
+void UserController::ConsumeMouseLookDelta( float& outDx, float& outDy )
+{
+    outDx = 0.0f;
+    outDy = 0.0f;
+
+    Mouse* mouse = static_cast<Mouse*>( m_pController[ MOUSE ] );
+    if ( !mouse )
+    {
+        return;
+    }
+
+    float rawDx = 0.0f;
+    float rawDy = 0.0f;
+    mouse->ConsumeRawDeltas( rawDx, rawDy );
+
+    if ( !( mGameState & Input::ACTIVE_GAMEPLAY ) )
+    {
+        return;
+    }
+
+    if ( m_bInvertMouseX )
+    {
+        rawDx = -rawDx;
+    }
+    if ( m_bInvertMouseY )
+    {
+        rawDy = -rawDy;
+    }
+
+    outDx = rawDx * m_fMouseSensitivityX;
+    outDy = rawDy * m_fMouseSensitivityY;
+}
+
+void UserController::ResetMouseLookDelta()
+{
+    Mouse* mouse = static_cast<Mouse*>( m_pController[ MOUSE ] );
+    if ( mouse )
+    {
+        mouse->ResetRawDeltas();
+    }
+}
+
 void UserController::ResetMouseAxes()
 {
     for( int i = 0; i < 3; i++ )
     {
         if( mResetMouseCounter[ i ] > 1 )
         {
-            // Reset this mouse axis.
-            InputCode icode( MOUSE, maxes[ i ], NUM_DIRTYPES );
-            OnControllerInputPointChange( icode.GetInputCode(), 0.0f );
+            // Directly zero the mapped virtual buttons rather than faking a
+            // DirectInput callback with 0.0f, so raw mouse tracking stays exact.
+            for( int map = 0; map < NUM_MAPTYPES; map++ )
+            {
+                for( int dir = 0; dir < 2; dir++ )
+                {
+                    int vButton = m_pController[ MOUSE ]->GetMap( maxes[ i ], (eDirectionType) dir, (eMapType) map );
+                    if( vButton != Input::INVALID_CONTROLLERID )
+                    {
+                        SetButtonValue( vButton, 0.0f, false );
+                    }
+                }
+            }
 
             mResetMouseCounter[ i ] = 0;
         }

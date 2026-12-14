@@ -75,6 +75,8 @@ class IntersectionList
 
         // Performs intersection against both dynamics and statics
         bool TestIntersection( const rmt::Vector& start, const rmt::Vector& end, rmt::Vector* intersection, float rayWidthForFences = 0.0f );
+        // Thin-ray intersection for camera collision against statics, animphys, and fences
+        bool TestCameraRay( const rmt::Vector& start, const rmt::Vector& end, rmt::Vector* intersection, float rayThickness = 0.05f );
         // Perform a line of sight test against statics and dynamics. Faster than TestIntersection
         bool LineOfSight( const rmt::Vector& start, const rmt::Vector& end, float rayWidth = 1.0f, bool staticsOnly = false );
 

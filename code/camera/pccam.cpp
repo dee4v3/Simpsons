@@ -47,26 +47,25 @@
 // Global Data, Local Data, Local Classes
 //
 //*****************************************************************************
-const float DEFAULT_LENGTH = 5.0f;
+const float DEFAULT_LENGTH = 5.5f;
 const float gMaxRodLength = DEFAULT_LENGTH;
-const float gMinRodLength = 1.0f;
+const float gMinRodLength = 0.6f;
 
-const rmt::Vector gOffset( 0.0f, 2.0f, 0.0f );
+const rmt::Vector gOffset( 0.0f, 1.75f, 0.0f );
 
-static float gDefaultElevation = 1.57079f;
-const float gTopElevation = 3.0;
-const float gBottomElevation = 1.57079f;
-const float gElevationLag = 0.05f;
-const float gElevationIncrement = 0.1f;
+const float DEFAULT_PITCH = 0.24f;      // ~14 deg above horizontal looking gently down
+const float MIN_PITCH = -0.35f;         // ~20 deg looking up
+const float MAX_PITCH = 1.15f;          // ~66 deg looking down (avoids overhead gimbal lock)
 
-const float gMagAdjust = 0.0f;
-const float gMagIncrement = 0.1f;
+const float MOUSE_YAW_SCALE = 0.0045f;   // radians per raw DirectInput count (scaled by mousesensitivityx)
+const float MOUSE_PITCH_SCALE = 0.0038f; // radians per raw DirectInput count (scaled by mousesensitivityy)
+const float STICK_YAW_SPEED = 2.4f;      // radians/sec for keyboard/gamepad camera rotate
+const float STICK_PITCH_SPEED = 1.6f;    // radians/sec for keyboard/gamepad camera pitch
 
-const float gMaxLookUp = 2.0f;
+const float CAMERA_WALL_CLEARANCE = 0.25f;
+const float CAMERA_RECOVER_SPEED = 8.0f;
 
-static float gDefaultPitch = 0.0f;
-static float gPitchIncrement = 0.02f;
-static float gPitchLag = 0.05f;
+const float gMaxLookUp = 1.5f;
 
 //*****************************************************************************
 //
@@ -86,12 +85,19 @@ static float gPitchLag = 0.05f;
 //=============================================================================
 PCCam::PCCam() :
     mTarget( NULL ),
-    m_fAngularSpeed(0.0f),
-    m_fYawVelocity(0.0f),
-    m_fPitchVelocity(0.0f),
+    mCollisionOffset( NULL ),
+    mNumCollisions( 0 ),
+    m_fAngularSpeed( 0.0f ),
+    m_fYawVelocity( 0.0f ),
+    m_fPitchVelocity( 0.0f ),
     mFOVDelta( 0.0f ),
     mLastPCCamFacing( 0 ),
-    m_fInterpolationSpeed( 0.1f )
+    m_fInterpolationSpeed( 0.1f ),
+    mYaw( 0.0f ),
+    mPitch( DEFAULT_PITCH ),
+    mCurrentDist( DEFAULT_LENGTH ),
+    mMouseDeltaX( 0.0f ),
+    mInitialized( false )
 {
     mGroundOffset.Set( 0.0f, 0.0f, 0.0f );
 }
@@ -111,9 +117,22 @@ PCCam::~PCCam()
 }
 
 //=============================================================================
+// PCCam::GetCameraHeadingXZ
+//=============================================================================
+void PCCam::GetCameraHeadingXZ( rmt::Vector* heading ) const
+{
+    rmt::Vector fwd = choreo::DEFAULT_FACING_VECTOR;
+    choreo::RotateYVector( mYaw, fwd );
+    fwd.y = 0.0f;
+    *heading = fwd;
+}
+
+//=============================================================================
 // PCCam::Update
 //=============================================================================
-// Description: Comment
+// Description: Third-person mouse-look orbit camera with explicit yaw/pitch
+//              state so collisions or transitions never corrupt look direction
+//              or fight character movement.
 //
 // Parameters:  ( unsigned int milliseconds )
 //
@@ -122,196 +141,153 @@ PCCam::~PCCam()
 //=============================================================================
 void PCCam::Update( unsigned int milliseconds )
 {
-    float timeMod = milliseconds / 16.0f;
-
     rAssert( mTarget );
-
-    if ( GetFlag( (Flag)CUT ) )
+    if ( !mTarget )
     {
-        mFOVDelta = 0.0f;
+        return;
     }
 
-    // Update the angular speed modifier.
-    static float decelerationSpeed = 0.7f;
-    m_fAngularSpeed = 1.0f * timeMod;
-    m_fYawVelocity *= decelerationSpeed;
-    m_fPitchVelocity *= decelerationSpeed;
+    float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
+    float timeMod = milliseconds / 16.0f;
 
     rmt::Vector targetPos;
     mTarget->GetPosition( &targetPos );
 
-    rmt::Vector rod( 0.0f, 0.0f, 0.0f );
+    const bool isCut = GetFlag( (Flag)CUT );
+    const bool isFirst = GetFlag( (Flag)FIRST_TIME );
 
-    float elevation = gDefaultElevation;
-
-    //Calculate the length and the elevation based on the mouse values.
-    if ( mController )
+    if ( !mInitialized || isFirst || isCut )
     {
-        //---- Do the Elevation calculation
-
-        float mouseUp = mController->GetValue( SuperCamController::mouseLookUp );
-        float mouseDown = mController->GetAxisValue( SuperCamController::mouseLookDown );
-        float yAxis = ( mouseUp > mouseDown ) ? -mouseUp : mouseDown;
-
-        m_fYawVelocity += yAxis;
-
-        //rDebugPrintf( " yAxis = %g              xAxis = %g \n", yAxis, xAxis );
-
-        static float Y_SENSE_MOD = 0.1f;
-        float mouseSense = static_cast<Mouse*>(GetInputManager()->GetController( 0 )->GetRealController( MOUSE ))->getSensitivityY();
-
-        gDefaultElevation += gElevationIncrement * m_fYawVelocity * m_fAngularSpeed * mouseSense * Y_SENSE_MOD;
-
-        //rDebugPrintf( "Angular Velocity = %g \n", m_fAngularSpeed );
-
-        if ( gDefaultElevation > gTopElevation )
+        bool yawSet = false;
+        if ( !isCut && isFirst )
         {
-            gDefaultElevation = gTopElevation;
-            elevation = gTopElevation;
-        }
-        
-        if ( gDefaultElevation < gBottomElevation )
-        {
-            elevation = gBottomElevation;
-        }
-    }
-
-    //---- Do the Pitch calculation
-    // If target is walking towards camera, let them... 
-    Character* player = GetAvatarManager()->GetAvatarForPlayer(0)->GetCharacter();
-
-    float pitch = 0.0f;
-    if ( player->mPCCamFacing == 2 )
-    {
-        if ( mLastPCCamFacing != 2 )
-        {
-            //Reset the pitch to be the direction we're already facing.
+            // Exiting a car or transitioning from another camera: inherit its
+            // horizontal heading so there is no jarring snap.
             rmt::Vector camHeading;
             GetHeading( &camHeading );
             camHeading.y = 0.0f;
-            camHeading *= -1.0f;
-
-            gDefaultPitch = choreo::GetWorldAngle( camHeading.x, camHeading.z );
+            if ( camHeading.MagnitudeSqr() > 0.001f )
+            {
+                mYaw = choreo::GetWorldAngle( camHeading.x, camHeading.z );
+                yawSet = true;
+            }
         }
 
-        float mouseSenseX = static_cast<Mouse*>(GetInputManager()->GetController( 0 )->GetRealController( MOUSE ))->getSensitivityX();
-
-        gDefaultPitch += gPitchIncrement * m_fPitchVelocity * m_fAngularSpeed * mouseSenseX;
-
-        pitch = gDefaultPitch;
-    }
-
-    rmt::SphericalToCartesian( -gMaxRodLength, pitch, elevation, &rod.z, &rod.x, &rod.y );
-
-
-    ///////////////
-    // Do camera rotation as necessary
-
-    if( player->mPCCamFacing == 0 || player->mPCCamFacing == 1 )
-    {
-        static float ROT_DIR = 4.0f;
-        static float X_SENSE_MOD = 0.01f;
-        float mouseSense = static_cast<Mouse*>(GetInputManager()->GetController( 0 )->GetRealController( MOUSE ))->getSensitivityX();
-
-        float fScaleFactor = 1.0f;
-        if( player->IsTurbo() ) 
+        if ( !yawSet )
         {
-            rmt::Vector playerVel;
-            player->GetVelocity( playerVel );
-            fScaleFactor *= playerVel.Magnitude();
+            rmt::Vector targetHeading;
+            mTarget->GetHeading( &targetHeading );
+            targetHeading.y = 0.0f;
+            if ( targetHeading.MagnitudeSqr() > 0.001f )
+            {
+                mYaw = choreo::GetWorldAngle( targetHeading.x, targetHeading.z );
+            }
         }
-        
-        rmt::Vector camHeading;
-        GetHeading( &camHeading );
 
-        float currAngle = choreo::GetWorldAngle( camHeading.x, camHeading.z );
-        currAngle += ROT_DIR * mouseSense * X_SENSE_MOD * GetAngularSpeed() * GetPitchVelocity();
+        mPitch = DEFAULT_PITCH;
+        mCurrentDist = DEFAULT_LENGTH;
+        mFOVDelta = 0.0f;
+        mMouseDeltaX = 0.0f;
+        m_fYawVelocity = 0.0f;
+        m_fPitchVelocity = 0.0f;
+        mInitialized = true;
 
-        player->SetDesiredDir( currAngle );
-
-        rmt::Vector newCamHeading;
-        newCamHeading = choreo::DEFAULT_FACING_VECTOR;
-        choreo::RotateYVector( currAngle, newCamHeading );
-
-        rmt::Matrix mat;
-        mat.Identity();
-        mat.FillHeading( newCamHeading, rmt::Vector( 0.0f, 1.0f, 0.0f ) );
-        rod.Transform( mat );
-    }
-    /*
-    rmt::Vector targetHeading;
-    mTarget->GetHeading( &targetHeading );
-    player->GetParentTransform().RotateVector( targetHeading, &targetHeading );
-
-    rmt::Vector camHeading;
-    GetHeading( &camHeading );
-
-    // Compensate targetHeading so PC_CAM doesn't rotate behind the character
-    // when they're walking towards the camera or walking to the left or
-    // walking to the right.
-    switch( player->mPCCamFacing )
-    {
-    case 1: // character facing backwards
-        targetHeading *= -1.0f;
-    case 0: // character facing in cam's direction
+        UserController* uc = GetInputManager()->GetController( 0 );
+        if ( uc )
         {
-            //Orient according to the target.
-            rmt::Matrix mat;
-            mat.Identity();
-            mat.FillHeading( targetHeading, rmt::Vector( 0.0f, 1.0f, 0.0f ) );
-            rod.Transform( mat );
+            uc->ResetMouseLookDelta();
         }
-        break;
-    case 2: // character somewhere else
-        break;
     }
-    */
 
-    rod.Add( gOffset );
-    rod.Add( targetPos );
+    // Consume full accumulated raw DirectInput mouse deltas for this frame
+    // (every buffered USB mouse packet summed together, zero deadzone).
+    mMouseDeltaX = 0.0f;
+    m_fAngularSpeed = timeMod;
+    m_fPitchVelocity = 0.0f;
+    m_fYawVelocity = 0.0f;
 
-    rmt::Vector lookTo = targetPos;
-    lookTo.Add( gOffset );
-
-    if ( gDefaultElevation < gBottomElevation )
+    float mouseX = 0.0f;
+    float mouseY = 0.0f;
+    UserController* uc = GetInputManager()->GetController( 0 );
+    if ( uc )
     {
-        if ( gDefaultElevation < 0.0f )
-        {
-            gDefaultElevation = 0.0f;
-        }
-
-        float lookUpMod = ( rmt::PI_BY2 - gDefaultElevation ) / rmt::PI_BY2;
-        rmt::Vector lookUpOffset;
-        lookUpOffset.Set( 0.0f, gMaxLookUp * lookUpMod, 0.0f  );
-        lookTo.Add( lookUpOffset );
+        uc->ConsumeMouseLookDelta( mouseX, mouseY );
     }
+
+    float stickX = 0.0f;
+    float stickY = 0.0f;
+
+    if ( mController )
+    {
+        stickX = mController->GetAxisValue( SuperCamController::stickX );
+        stickY = mController->GetAxisValue( SuperCamController::stickY );
+        if ( GetSuperCamManager()->GetSCC( GetPlayerID() )->IsInvertedCameraEnabled() )
+        {
+            stickX = -stickX;
+        }
+    }
+
+    // Update explicit yaw and pitch directly (responsive 1:1 mouse look, no floaty drift)
+    mYaw += mouseX * MOUSE_YAW_SCALE + stickX * STICK_YAW_SPEED * dt;
+    mYaw = choreo::Wrap( 0.0f, rmt::PI_2, mYaw );
+
+    mPitch += mouseY * MOUSE_PITCH_SCALE - stickY * STICK_PITCH_SPEED * dt;
+    mPitch = rmt::Clamp( mPitch, MIN_PITCH, MAX_PITCH );
+
+    // Compute camera forward unit vector on XZ plane
+    rmt::Vector forward;
+    GetCameraHeadingXZ( &forward );
+
+    // Anchor target at upper torso/head height
+    rmt::Vector lookFrom = targetPos;
+    lookFrom.Add( gOffset );
+
+    rmt::Vector lookTo = lookFrom;
+
+    // When pitching below horizontal (looking up), keep the camera safely above
+    // the ground while smoothly tilting the look target upward.
+    float orbitPitch = mPitch;
+    if ( orbitPitch < 0.0f )
+    {
+        float lookUpFrac = -orbitPitch / (-MIN_PITCH);
+        lookTo.y += gMaxLookUp * lookUpFrac;
+        orbitPitch = rmt::Max( orbitPitch, -0.22f );
+    }
+
+    float cosPitch = rmt::Cos( orbitPitch );
+    float sinPitch = rmt::Sin( orbitPitch );
+
+    rmt::Vector backDir( -forward.x * cosPitch, sinPitch, -forward.z * cosPitch );
+    rmt::Vector desiredPos = lookFrom + backDir * gMaxRodLength;
 
     //---------  Goofin' with the FOV
-
-    float zoom = mController->GetValue( SuperCamController::zToggle );
-
-    float FOV = GetFOV();
-
-    if ( GetFlag((Flag)CUT ) )
+    if ( mController )
     {
-        FilterFov( zoom, SUPERCAM_DEFAULT_MIN_FOV, SUPERCAM_DEFAULT_MAX_FOV, FOV, mFOVDelta, 1.0f, timeMod );
+        float zoom = mController->GetValue( SuperCamController::zToggle );
+        float FOV = GetFOV();
+
+        if ( isCut )
+        {
+            FilterFov( zoom, SUPERCAM_DEFAULT_MIN_FOV, SUPERCAM_DEFAULT_MAX_FOV, FOV, mFOVDelta, 1.0f, timeMod );
+        }
+        else
+        {
+            FilterFov( zoom, SUPERCAM_DEFAULT_MIN_FOV, SUPERCAM_DEFAULT_MAX_FOV, FOV, mFOVDelta, SUPERCAM_DEFAULT_FOV_LAG, timeMod );
+        }
+
+        SetFOV( FOV );
     }
-    else
-    {
-        FilterFov( zoom, SUPERCAM_DEFAULT_MIN_FOV, SUPERCAM_DEFAULT_MAX_FOV, FOV, mFOVDelta, SUPERCAM_DEFAULT_FOV_LAG, timeMod );
-    }
 
-    SetFOV( FOV );
-
-    SetCameraValues( milliseconds, rod, lookTo );  
-
-    mLastPCCamFacing = player->mPCCamFacing;
+    SetCameraValues( milliseconds, desiredPos, lookTo );
+    SetFlag( (Flag)FIRST_TIME, false );
 }
 
 //=============================================================================
 // PCCam::UpdateForPhysics
 //=============================================================================
-// Description: Comment
+// Description: Resolves camera obstructions using a thin raycast (so nearby
+//              objects in front of the player never falsely trigger collision)
+//              with immediate pull-in and smooth zoom-out recovery.
 //
 // Parameters:  ( unsigned int milliseconds )
 //
@@ -320,149 +296,69 @@ void PCCam::Update( unsigned int milliseconds )
 //=============================================================================
 void PCCam::UpdateForPhysics( unsigned int milliseconds )
 {
-   /* float nearPlane = GetNearPlane();
-    float radius = GetCollisionRadius()*2.0f;
+    if ( !mTarget )
+    {
+        SetFlag( (Flag)CUT, false );
+        return;
+    }
 
-    rmt::Matrix camMat;
-    camMat.IdentityTranslation();
-
-    rmt::Vector heading;
-    GetHeading( &heading );
-    rmt::Vector vup;
-    GetCameraUp( &vup );
-    camMat.FillHeading( heading, vup );  //I do this because the tCamera may not be the same as I think it is.
-
-    //Test the sides and rotate if there's a problem.
-    rmt::Vector camPos;
-    GetPosition( &camPos );
-    rmt::Vector camTargPos;
-    mTarget->GetPosition( &camTargPos );
-    rmt::Vector lookFrom( radius, 0.0f, nearPlane );
-    lookFrom.Transform( camMat );
-    lookFrom.Add( camTargPos );
-    lookFrom.Add( gOffset );
-
-    //rmt::Vector lookTo;
-    rmt::Vector lookTo( 0.5f, 0.0f, -0.5f );
-    lookTo.Transform( camMat );
-    lookTo.Add( camPos );
-    //GetPosition( &lookTo );*/
-    
     rmt::Vector lookFrom;
     mTarget->GetPosition( &lookFrom );
     lookFrom.Add( gOffset );
 
-    rmt::Vector lookTo;
-    GetPosition( &lookTo );
+    rmt::Vector desiredPos;
+    GetPosition( &desiredPos );
 
-    static float NEARCLIP_OFFSET = GetNearPlane()*0.8f;
-
-    // Offset the lookFrom to compensate for the near clip plane. (Thanks for the math help Ian)
-    // lookFrom = (Normalize(LT-LF) * NEARCLIP_OFFSET) + LF
-    //rmt::Vector offsetVector = (((lookTo-lookFrom)/(lookTo-lookFrom).Magnitude()) * NEARCLIP_OFFSET)+lookFrom;
-    //rmt::Vector offsetVector = (((lookFrom-lookTo)/(lookFrom-lookTo).Magnitude()) * NEARCLIP_OFFSET)+lookTo;
-
-    rmt::Vector newPos;
-    newPos = lookTo;
-    newPos.Add( mGroundOffset );
-    
-
-/*
-    if ( mNumCollisions )
+    rmt::Vector rayDir;
+    rayDir.Sub( desiredPos, lookFrom );
+    float desiredDist = rayDir.NormalizeSafe();
+    if ( desiredDist < gMinRodLength )
     {
-        //Deal with collisions too;
-        unsigned int i;
-        unsigned int collCount = 0;
-        rmt::Vector collisionOffset( 0.0f, 0.0f, 0.0f );
-        for ( i = 0; i < mNumCollisions; ++i )
-        {
-            if ( mCollisionOffset[ i ].y >= 0.0f )
-            {
-                collisionOffset.Add( mCollisionOffset[ i ] );
-                ++collCount;
-            }
-        }
-
-        if ( collCount )
-        {
-            collisionOffset.x /= collCount;
-            collisionOffset.y /= collCount;
-            collisionOffset.z /= collCount;
-
-            newPos.Add( collisionOffset );
-        }
+        desiredDist = gMaxRodLength;
+        rmt::Vector forward;
+        GetCameraHeadingXZ( &forward );
+        rayDir.Set( -forward.x, rmt::Sin( DEFAULT_PITCH ), -forward.z );
+        rayDir.NormalizeSafe();
+        desiredPos = lookFrom + rayDir * desiredDist;
     }
-*/
+
     IntersectionList& iList = GetSuperCamManager()->GetSCC( GetPlayerID() )->GetIntersectionList();
 
-    static float ZOOMIN_FACTOR = 0.5f;
-    static float ZOOMOUT_FACTOR = 0.9f;
-
+    float targetDist = desiredDist;
     rmt::Vector intersection( 0.0f, 0.0f, 0.0f );
-    if ( !iList.LineOfSight( lookFrom, lookTo, 0.01f, true ) )
+    if ( iList.TestCameraRay( lookFrom, desiredPos, &intersection, 0.05f ) )
     {
-        if ( iList.TestIntersection( lookFrom, lookTo, &intersection, 1.0f ) )
-        {
-            // Offset the intersection to compensate for the near clip plane.
-            // F = D + [( D-S )/ (|| D-S ||)] * NEARCLIP_OFFSET
+        float hitDist = ( intersection - lookFrom ).Magnitude() - CAMERA_WALL_CLEARANCE;
+        targetDist = rmt::Clamp( hitDist, gMinRodLength, desiredDist );
+    }
 
-            rmt::Vector offSettedDest = intersection + ((intersection-newPos)/((intersection-newPos).Magnitude())*(NEARCLIP_OFFSET));
-            //offSettedDest = lookFrom-((lookFrom-offSettedDest)/((lookFrom-offSettedDest).Magnitude())*(NEARCLIP_OFFSET*2.0f));
-
-            if( (lookFrom-offSettedDest).Magnitude() < 5.0f )
-            {
-                offSettedDest.Add( gOffset );    
-            }
-
-            newPos = offSettedDest;            
-
-            //newPos = intersection;
-            // Now interpolate between the current position and the intersection,
-            // to achieve a smoother translation towards the character.
-            //newPos.Interpolate( offSettedDest, m_fInterpolationSpeed );
-
-            //interpolation not used at the moment.
-            m_fInterpolationSpeed /= ZOOMIN_FACTOR;
-            if( m_fInterpolationSpeed >= 1.0f ) m_fInterpolationSpeed = 1.0f;
-        }
+    float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
+    if ( GetFlag( (Flag)CUT ) || targetDist < mCurrentDist )
+    {
+        // Pull in immediately so the camera never clips through walls
+        mCurrentDist = targetDist;
     }
     else
     {
-        if( iList.TestIntersectionAnimPhys( lookFrom, lookTo, &intersection ) )
-        {
-            // Offset the intersection to compensate for the near clip plane.
-            // F = D + [( D-S )/ (|| D-S ||)] * NEARCLIP_OFFSET
-
-            rmt::Vector offSettedDest = intersection + ((intersection-newPos)/((intersection-newPos).Magnitude())*(NEARCLIP_OFFSET));
-
-            newPos = intersection;
-            // Now interpolate between the current position and the intersection,
-            // to achieve a smoother translation towards the character.
-            //newPos.Interpolate( offSettedDest, m_fInterpolationSpeed );
-
-            m_fInterpolationSpeed /= ZOOMIN_FACTOR;
-            if( m_fInterpolationSpeed >= 1.0f ) m_fInterpolationSpeed = 1.0f;
-        }
-        else
-        {
-            m_fInterpolationSpeed *= ZOOMOUT_FACTOR;
-            if( m_fInterpolationSpeed <= 0.1f ) m_fInterpolationSpeed = 0.1f;
-        }
+        // Ease smoothly back out when obstructions clear
+        float alpha = rmt::Clamp( CAMERA_RECOVER_SPEED * dt, 0.0f, 1.0f );
+        mCurrentDist += ( targetDist - mCurrentDist ) * alpha;
     }
 
-//    rmt::Vector newToTarg;
-//    newToTarg.Sub( lookFrom, newPos );
-//    float mag = newToTarg.Magnitude();
-//    mag -= 0.5f; //This is for the size of the character.
-//    SetNearPlane( rmt::Clamp( mag, 0.1f, SUPERCAM_NEAR ) );
+    rmt::Vector newPos = lookFrom + rayDir * mCurrentDist;
 
-    SetNearPlane( 0.1f );
+    if ( mGroundOffset.y > 0.0f )
+    {
+        newPos.Add( mGroundOffset );
+    }
+
+    SetNearPlane( 0.15f );
 
     rmt::Vector camTarg;
     GetTarget( &camTarg );
     SetCameraValues( 0, newPos, camTarg );
-    //rDebugPrintf( "mNumCollisions = %d \n", mNumCollisions );
-//    rDebugPrintf( "m_fInterpolationSpeed = %g \n", m_fInterpolationSpeed );
+
+    SetFlag( (Flag)CUT, false );
 }
 
 //=============================================================================
@@ -494,7 +390,7 @@ void PCCam::SetCollisionOffset( const rmt::Vector* offset, unsigned int numColli
 //=============================================================================
 float PCCam::GetIntersectionRadius() const
 {
-    return gMaxRodLength;
+    return gMaxRodLength + 1.0f;
 }
 
 //*****************************************************************************
