@@ -73,7 +73,7 @@ private:
 	CharacterRenderable( void );
     CharacterRenderable( const CharacterRenderable& characterRenderable );
 
-    void DisplayModel( tPose* pose );
+    void DisplayModel( tPose* pose, int fadeAlpha );
     void DisplayShocked( tPose* pose );
 
     tDrawablePose* mpDrawableList[ MAX_LOD ];
