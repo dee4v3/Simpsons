@@ -2,63 +2,6 @@
 
 This is the original 2003 PC source code of *The Simpsons: Hit & Run*, updated to build with modern Visual Studio and to run natively on today's Windows PCs through Direct3D 9. You don't need an emulator or a graphics wrapper.
 
-> **Not all files are included.** This repository contains source code, but "Art" and "documents" is not included. 
-
-The first commit is the initial fixes made to begin the switch from DX8 to DX9 in source code. 
-
----
-
-## What's new
-
-### Graphics and display
-
-- **Direct3D 9 renderer** in place of the original DirectX 8 one. The character skinning shaders were rewritten and draw exactly what the originals did.
-- **Resolutions up to 4K** (3840×2160) in 16:9, 16:10, 21:9 and 4:3. The list shows only the modes your monitor supports.
-- **Widescreen without stretching.** Wider screens show more to the sides (Hor+). Menus and the HUD keep their original 4:3 layout, stretched to fit. Movies keep their shape, with black bars.
-- **Anti-aliasing** (Off, 2x, 4x, 8x) in the Display menu. It replaces the old Colour Depth option; the game now always runs in 32-bit colour.
-- **16x anisotropic filtering**, which keeps textures sharp when you see them at an angle.
-- **Longer draw distance** for the world, pedestrians, coins and traffic.
-- **Smoother camera moves.** Mission intro and race camera pans no longer move in visible steps.
-- **Close-up character fade.** When the camera gets very close, characters fade out smoothly instead of vanishing all at once.
-
-### Gameplay
-
-- **60 fps frame cap.** The original never limited its frame rate. At the hundreds of frames per second a modern PC reaches, the car physics change (for example, cars get less lift off jumps). The cap keeps the original feel and also cuts CPU use.
-- **Busier streets.** Up to 20 traffic cars instead of 5, to fill the longer draw distance. Missions that call for light traffic still get proportionally less.
-- **Fixed:** your character sometimes kept running after you let go of the keys. This bug was in the original game.
-
-### Camera and controls
-
-- **Reworked mouse camera on foot**, with smooth 1:1 mouse movement and better behaviour near walls. Objects in front of you no longer make the camera pull in close.
-- **Mouse look while driving** (with Mouse Look on). Move the mouse to swing the camera around the car; it returns behind the car after 1.5 seconds of driving without touching the mouse.
-- **Free Camera** option under *Pause → Options → Settings*, on by default. It turns off the fixed and rail cameras outdoors when you're on foot. Indoor cameras, jump cameras and the Level 7 UFO camera still work as before.
-
-### Sound
-
-- **Fixed** the engine sound cutting out at high speed, and wrong engine pitch.
-
-### Start-up, loading and stability
-
-- **Much faster loading.** Start-up loading went from about 24 seconds to 3–4, and level loads are far shorter too.
-- **Starts in your saved resolution**, instead of opening in a small 800×600 window first.
-- **Fixed** the game hanging at start-up ("Not responding") when its window wasn't in front, and closing if you clicked it then.
-- **Fixed** the "DirectX Error" message and the missing intro movies at start-up.
-- **Fixed** broken graphics after the display resets, for example after alt-tabbing out of fullscreen.
-
----
-
-## Getting started
-
-### What you need
-
-| | |
-|---|---|
-| **Windows** | Windows 10 or 11 (tested on Windows 11). |
-| **Visual Studio 2022 or newer** | With the **Desktop development with C++** workload and the **C++ MFC** component for your build tools (x86 & x64). The game's resource files need MFC. |
-| **DirectX SDK (June 2010)** | Installed in its default folder. |
-| **The original game** | Your own installed copy of *The Simpsons: Hit & Run* for PC. |
-
-The projects use Visual Studio 2022's **v143** toolset. If your Visual Studio 2026 doesn't have the v143 build tools installed, retarget the projects to **v145** when Visual Studio offers, or add `/p:PlatformToolset=v145` when building from the command line.
 
 ### 1. Get the code
 
@@ -68,13 +11,9 @@ Some project files and Pure3D headers use absolute paths, so the repository must
 git clone -b dx9-renderer https://github.com/dee4v3/Simpsons.git C:\ipworkingmain\Simpsons\game
 ```
 
-### 2. Add your game files
+This repository is all you need to compile. The build doesn't use the other folders that came with the original source code, such as `Art`, `exportart`, `exportartlibrary` and `tools`.
 
-Copy everything from your previously installed game's folder (the `art` and `documents` folders, the `.rcf` archives, `binkw32.dll` and the rest) into `cd\PC`. Git ignores the whole `cd` folder, so these files stay on your PC. 'art' and 'documents' are not included in this repo.
-
-> If you want to keep the original 2003 `Simpsons.exe` to compare against, rename it first (for example to `Simpsons-2003-original.exe`). The build writes its own `Simpsons.exe`.
-
-### 3. Build
+### 2. Build
 
 1. Open `build\win32\SRR2.sln`.
 2. Choose the **Release** configuration and the **x86** platform. This is the only configuration the port sets up and tests.
@@ -91,7 +30,7 @@ To build from a Developer PowerShell instead of the IDE:
 msbuild build\win32\SRR2.sln /m /p:Configuration=Release /p:Platform=x86
 ```
 
-### 4. Play
+### 3. Play
 
 Run `cd\PC\Simpsons.exe`. You don't need a DirectX End-User Runtime or a Visual C++ redistributable: the game uses only DLLs that ship with Windows, plus `binkw32.dll` from your game files.
 
@@ -144,4 +83,4 @@ Notes:
 
 ## Credits
 
-This is an unofficial fan project. *The Simpsons: Hit & Run* was made by Radical Entertainment and released in 2003. All rights to the game and to *The Simpsons* belong to their owners. No game assets are included in this repository.
+This is an unofficial fan project. *The Simpsons: Hit & Run* was made by Radical Entertainment and released in 2003. All rights to the game and to *The Simpsons* belong to their owners. 
