@@ -13,7 +13,10 @@ lists so that the resize request will be minimal or even inexistant.
 namespace sim
 {
 
-const int CollisionAreaListSize           = 37;
+// Simpsons PC port: WorldPhysicsManager asks for 48 vehicle + 18 character
+// + 4 camera areas (was 15 + 18 + 4 = 37). Keep the two in step, or
+// CollisionManager::SetNbArea reallocates and asserts in Debug.
+const int CollisionAreaListSize           = 70;
 const int CollisionObjectListSize         = 48;
 const int CollisionObjectPairListSize     = 256;
 const int CollisionListSize               = 128;
