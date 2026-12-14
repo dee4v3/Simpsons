@@ -158,7 +158,8 @@ mbInputPointsRegistered( false ),
 mKeyboardBack( false ),
 mbIsRumbleOn( false ),
 m_bIsWheel( false ),
-m_bTutorialDisabled(true)
+m_bTutorialDisabled(true),
+m_bFreeOnFootCamera(true)
 {
     int i = 0;
     for ( i = 0; i < Input::MaxMappables; i++ )
@@ -967,7 +968,7 @@ const char* UserController::GetConfigName() const
 
 int UserController::GetNumProperties() const
 {
-    return Input::MaxVirtualMappings * Input::MaxPhysicalButtons + 8;
+    return Input::MaxVirtualMappings * Input::MaxPhysicalButtons + 10;
 }
 
 void UserController::LoadDefaults()
@@ -1048,6 +1049,7 @@ void UserController::LoadDefaults()
     m_bInvertMouseY = false;
     m_bForceFeedback = false;
     m_bTutorialDisabled = false;
+    m_bFreeOnFootCamera = true;
     m_fMouseSensitivityX = 0.35f; 
     m_fMouseSensitivityY = 0.5f;
     m_fWheelSensitivityX = 0.5f;
@@ -1146,6 +1148,17 @@ void UserController::LoadConfig( ConfigString& config )
                 m_bTutorialDisabled = false;
             }
         }
+        else if( _stricmp( property, "freeonfootcamera" ) == 0 )
+        {
+            if( strcmp( value, "yes" ) == 0 )
+            {
+                m_bFreeOnFootCamera = true;
+            }
+            else if( strcmp( value, "no" ) == 0 )
+            {
+                m_bFreeOnFootCamera = false;
+            }
+        }
         else if( _stricmp( property, "mousesensitivityx" ) == 0 )
         {
             float val = (float) atof( value );
@@ -1210,6 +1223,7 @@ void UserController::SaveConfig( ConfigString& config )
     config.WriteProperty( "invertmousey", m_bInvertMouseY ? "yes" : "no" );
     config.WriteProperty( "useforcefeedback", m_bForceFeedback ? "yes" : "no" );
     config.WriteProperty( "disabletutorials", m_bTutorialDisabled ? "yes" : "no" );
+    config.WriteProperty( "freeonfootcamera", m_bFreeOnFootCamera ? "yes" : "no" );
 
     sprintf( value, "%f", m_fMouseSensitivityX );
     config.WriteProperty( "mousesensitivityx", value );

@@ -156,6 +156,9 @@ public:
     void EnableJumpCams( bool enable );
     bool JumpCamsEnabled() const;
 
+    void EnableFreeOnFootCam( bool enable );
+    bool FreeOnFootCamEnabled() const;
+
     bool IsLegalType( SuperCam::Type type );
 
     IntersectionList& GetIntersectionList() { return mIntersectionList; };

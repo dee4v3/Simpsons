@@ -2358,6 +2358,35 @@ FollowCamDataChunk* SuperCamCentral::FindFCD( unsigned int id )
     return NULL;
 }
 
+//=============================================================================
+// SuperCamCentral::EnableFreeOnFootCam
+//=============================================================================
+void SuperCamCentral::EnableFreeOnFootCam( bool enable )
+{
+#ifdef RAD_WIN32
+    UserController* controller = GetInputManager()->GetController( 0 );
+    if ( controller != NULL )
+    {
+        controller->SetFreeOnFootCamera( enable );
+    }
+#endif
+}
+
+//=============================================================================
+// SuperCamCentral::FreeOnFootCamEnabled
+//=============================================================================
+bool SuperCamCentral::FreeOnFootCamEnabled() const
+{
+#ifdef RAD_WIN32
+    UserController* controller = GetInputManager()->GetController( 0 );
+    if ( controller != NULL )
+    {
+        return controller->IsFreeOnFootCameraOn();
+    }
+#endif
+    return false;
+}
+
 
 //*****************************************************************************
 //
