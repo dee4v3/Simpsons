@@ -1540,7 +1540,9 @@ void Character::PreSimUpdate( float timeins )
     //////////////////////////////////////////////////////
     // Sense and think.
     //
-    rmt::Vector direction;
+    // Start from zero: a controller that fills only some components must
+    // not leave stack garbage in the rest.
+    rmt::Vector direction( 0.0f, 0.0f, 0.0f );
     UpdateController( direction, timeins );
     if ( IsMovementLocked() == false )
     {
