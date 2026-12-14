@@ -33,12 +33,12 @@
 
 
 // Maximum number of animentitydsgs that can be inserted into the manager
-const int MAX_NUM_ANIM_ENTITY_DSGS = 100;
+const int MAX_NUM_ANIM_ENTITY_DSGS = 1024;
 // Maximum number of multicontrollers that can be inserted into the manager
-const int MAX_NUM_MULTICONTROLLERS = 50;
+const int MAX_NUM_MULTICONTROLLERS = 512;
 // Maximum number of stateprops that can be inserted into the manager
 #ifdef RAD_WIN32
-const int MAX_NUM_STATEPROPS = 300;
+const int MAX_NUM_STATEPROPS = 2048;
 #else
 const int MAX_NUM_STATEPROPS = 250;
 #endif

@@ -109,6 +109,7 @@ public:
             d3d->SetSamplerState(stage, D3DSAMP_MINFILTER, filterTable[mode].minFilter);
             d3d->SetSamplerState(stage, D3DSAMP_MAGFILTER, filterTable[mode].magFilter);
             d3d->SetSamplerState(stage, D3DSAMP_MIPFILTER, filterTable[mode].mipFilter);
+            d3d->SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, (filterTable[mode].minFilter == D3DTEXF_ANISOTROPIC) ? maxAnisotropy : 1);
         }
     }
 
@@ -433,6 +434,7 @@ protected:
     IDirect3DPixelShader9* pixelShader;
 
     float envMat[4];
+    DWORD maxAnisotropy;
 };
 
 #endif

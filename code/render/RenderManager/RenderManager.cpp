@@ -1536,8 +1536,21 @@ BEGIN_PROFILE( "Zone/Int Dump" );
 BEGIN_PROFILE( "Dump Zones" );
             for(i=0; i<mpZEL->GetNumDumpZones(); i++)
             {
+               const char* dumpZoneName = mpZEL->GetDumpZone(i);
+               // Keep exterior zones/rails (lXz*.p3d / lXr*.p3d) loaded in RAM on modern PC
+               // to eliminate distant zone pop-in; still dump interiors (lXi*.p3d) normally.
+               bool isExteriorZone = dumpZoneName &&
+                   (dumpZoneName[0] == 'l' || dumpZoneName[0] == 'L') &&
+                   (dumpZoneName[1] >= '1' && dumpZoneName[1] <= '7') &&
+                   (dumpZoneName[2] == 'z' || dumpZoneName[2] == 'Z' ||
+                    dumpZoneName[2] == 'r' || dumpZoneName[2] == 'R');
+               if(isExteriorZone)
+               {
+                   continue;
+               }
+
                HeapMgr()->PushHeap (GMA_TEMP);
-               GiveItAFuckinName.SetText(mpZEL->GetDumpZone(i));
+               GiveItAFuckinName.SetText(dumpZoneName);
                HeapMgr()->PopHeap ( GMA_TEMP);
 
                //mpRenderLayers[msLayer & RenderEnums::LayerOnlyMask]->DumpDynaLoad(GiveItAFuckinName);
@@ -1800,7 +1813,7 @@ RenderManager::RenderManager() :
     mEnableMotionBlur( false ),
     mBlurAlpha( 0 )
 {
-   mEntityDeletionList.Allocate(5000);
+   mEntityDeletionList.Allocate(32768);
 #ifdef DEBUGWATCH
    radDbgWatchAddUnsignedInt( &mDebugRenderTime, "Debug Render All Layers micros", "RenderManager", NULL, NULL );
    radDbgWatchAddUnsignedInt( &mDebugSwapTime, "Debug Render Swap micros", "RenderManager", NULL, NULL );
@@ -1824,7 +1837,7 @@ RenderManager::RenderManager() :
    mbIgnoreVisibilityClear = false;
    mbInVsibilityVolume = false;
 
-   mZELs.Allocate(10);
+   mZELs.Allocate(32);
 
 
 }

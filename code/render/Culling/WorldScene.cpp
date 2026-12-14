@@ -30,6 +30,8 @@
 #include <worldsim/redbrick/vehicle.h>
 #include <worldsim/character/character.h>
 #include <pddi/pdditype.hpp>
+#include <pddi/pddi.hpp>
+#include <p3d/utility.hpp>
 
 #ifdef DEBUGWATCH
 #include <simcollision/collisiondisplay.hpp>
@@ -146,26 +148,54 @@ bool gTestShader( IEntityDSG* arg1, IEntityDSG* arg2 )
 #endif
 ////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////
-WorldScene::WorldScene() 
-: 
+static const float DEFAULT_WORLD_DRAW_DIST = 1200.0f;
+static const size_t WORLD_ZSORT_CAPACITY = 24000;
+static const size_t WORLD_SHADOW_CAPACITY = 2048;
+
+//-------------------------------------------------------------------------
+// Small-object culling (see WorldScene::IsSphereInCone)
+//
+// The original game skipped every object whose bounding radius is under
+// SMALL_THING_RADIUS once it was farther than sqrt(SMALL_THING_MIN_CULL_DIST_SQR)
+// (about 63 m) from the camera, which suited its 200 m draw distance. With
+// the longer draw distance that made hydrants, mailboxes, signs and other
+// small props pop in about 60 m away. A small object is now skipped only
+// once its projected radius drops below SMALL_THING_MIN_SCREEN_RADIUS_PX,
+// so it comes into view while it is still about a pixel wide, and it is
+// never skipped nearer than the original cutoff.
+//-------------------------------------------------------------------------
+static const float SMALL_THING_RADIUS = 0.85f;              // bounding-sphere radius (m) below which an object counts as small
+static const float SMALL_THING_MIN_CULL_DIST_SQR = 4000.0f; // the original cutoff (about 63 m), squared
+static const float SMALL_THING_MIN_SCREEN_RADIUS_PX = 0.5f; // projected radius (pixels) below which a small object is skipped
+
+float WorldScene::GetDefaultDrawDist()
+{
+    return DEFAULT_WORLD_DRAW_DIST;
+}
+
+WorldScene::WorldScene()
+:
     mEpsilonOffset(0.01f,0.01f,0.01f),
     mRenderAll(false),
     mpStaticTree(NULL)
 {
     GetEventManager()->AddListener(this,(EventEnum)(EVENT_LOCATOR+LocatorEvent::FAR_PLANE));
-    mDrawDist = 200.0f;
+    mDrawDist = DEFAULT_WORLD_DRAW_DIST;
 
-    mpZSorts.reserve(5000);
-    rTuneAssert( mpZSorts.capacity() == 5000 );
+    // 0 keeps the original fixed cutoff until the first camera sets it.
+    mSmallThingCullScaleSqr = 0.0f;
 
-    mpZSortsPass2.reserve(5000);
-    rTuneAssert( mpZSortsPass2.capacity() == 5000 );
+    mpZSorts.reserve(WORLD_ZSORT_CAPACITY);
+    rTuneAssert( mpZSorts.capacity() >= WORLD_ZSORT_CAPACITY );
 
-    mShadowCastersPass1.Allocate(300);
+    mpZSortsPass2.reserve(WORLD_ZSORT_CAPACITY);
+    rTuneAssert( mpZSortsPass2.capacity() >= WORLD_ZSORT_CAPACITY );
+
+    mShadowCastersPass1.Allocate(WORLD_SHADOW_CAPACITY);
     //mShadowCastersPass2.Allocate(300);
     mCamPlanes.Allocate(6);
 
-    mpZSortsPassShadowCasters.reserve(300);
+    mpZSortsPassShadowCasters.reserve(WORLD_SHADOW_CAPACITY);
 
 #ifdef DEBUGWATCH
    radDbgWatchAddUnsignedInt( &mDebugZSWalkTiming, "ZSort Walk micros", "WorldScene", NULL, NULL );
@@ -295,13 +325,18 @@ bool WorldScene::IsSphereInCone( rmt::Vector& irCenter, float iRadius )
     }
 
     // nv:  cull small things that are far away
-    const float SMALL_THING = 0.85f;
-    const float SMALL_THING_CULL_DIST_SQR = 4000.0f; // 40m
-    rmt::Vector v;
-    v.Sub(mViewPosn, irCenter);
-    if( (iRadius < SMALL_THING) && (v.MagnitudeSqr() > SMALL_THING_CULL_DIST_SQR) )
+    // Only once they are too small to see on screen (see UpdateSmallThingCull),
+    // and never nearer than the original 63 m cutoff.
+    if( iRadius < SMALL_THING_RADIUS )
     {
-        return false;
+        rmt::Vector v;
+        v.Sub(mViewPosn, irCenter);
+        float distSqr = v.MagnitudeSqr();
+        if( (distSqr > SMALL_THING_MIN_CULL_DIST_SQR) &&
+            (distSqr > iRadius * iRadius * mSmallThingCullScaleSqr) )
+        {
+            return false;
+        }
     }
 
     float Dsqr, e;
@@ -333,6 +368,53 @@ bool WorldScene::IsSphereInCone( rmt::Vector& irCenter, float iRadius )
 
 }
 //========================================================================
+// WorldScene::UpdateSmallThingCull
+//========================================================================
+//
+// Description: Works out how far away a small object can be before it
+//              shrinks below SMALL_THING_MIN_SCREEN_RADIUS_PX on screen.
+//              An object of radius r at distance d has a projected radius
+//              of about r * (screenHeight / 2) / (d * tan(verticalFov / 2))
+//              pixels, so it stays big enough while d < r * scale, with
+//              scale = (screenHeight / 2) / (tan(verticalFov / 2) * minPixels).
+//              Stores scale squared, because IsSphereInCone compares
+//              squared distances.
+//
+// Parameters:  pCam - the camera the world is about to be drawn with.
+//
+// Return:      None.
+//
+// Constraints: With no display, the scale is 0, which keeps the original
+//              fixed 63 m cutoff.
+//
+//========================================================================
+void WorldScene::UpdateSmallThingCull( tPointCamera* pCam )
+{
+    mSmallThingCullScaleSqr = 0.0f;
+
+    if( p3d::display == NULL )
+    {
+        return;
+    }
+
+    // The camera's field of view is horizontal and its aspect is
+    // width / height, so this is the tangent of half the vertical one.
+    float aspect = pCam->GetEffectiveAspectRatio();
+    if( aspect <= 0.0f )
+    {
+        return;
+    }
+    float tanHalfFovY = rmt::Tan( pCam->GetEffectiveFOV() * 0.5f ) / aspect;
+    float halfScreenHeightPx = 0.5f * (float)p3d::display->GetHeight();
+    if( (tanHalfFovY <= 0.0f) || (halfScreenHeightPx <= 0.0f) )
+    {
+        return;
+    }
+
+    float scale = halfScreenHeightPx / ( tanHalfFovY * SMALL_THING_MIN_SCREEN_RADIUS_PX );
+    mSmallThingCullScaleSqr = scale * scale;
+}
+//========================================================================
 // worldscene::
 //========================================================================
 //
@@ -355,11 +437,12 @@ void WorldScene::HandleEvent( EventEnum id, void* pEventData )
         {
             if(((EventLocator*)pEventData)->GetPlayerEntered())
             {
-                mDrawDist = rmt::LtoF(newDrawDist);
+                float requested = rmt::LtoF(newDrawDist);
+                mDrawDist = (requested > DEFAULT_WORLD_DRAW_DIST) ? requested : DEFAULT_WORLD_DRAW_DIST;
             }
             else //exit 
             {
-                mDrawDist = 200.0f;
+                mDrawDist = DEFAULT_WORLD_DRAW_DIST;
             }
         }
         return;
@@ -932,11 +1015,11 @@ void WorldScene::RenderScene( unsigned int iFilter, tPointCamera* ipCam  )
 //    mpZSortsPass2.ClearUse();
     
     mpZSorts.resize( 0 );
-    rTuneAssert( mpZSorts.capacity() == 5000 );
+    rTuneAssert( mpZSorts.capacity() >= WORLD_ZSORT_CAPACITY );
     mpZSortsPass2.resize( 0 );
-    rTuneAssert( mpZSortsPass2.capacity() == 5000 );
+    rTuneAssert( mpZSortsPass2.capacity() >= WORLD_ZSORT_CAPACITY );
     mpZSortsPassShadowCasters.resize(0);
-    rTuneAssert( mpZSortsPassShadowCasters.capacity() == 300 );
+    rTuneAssert( mpZSortsPassShadowCasters.capacity() >= WORLD_SHADOW_CAPACITY );
 
     mShadowCastersPass1.ClearUse(); 
     //mShadowCastersPass2.ClearUse(); 
@@ -2243,6 +2326,7 @@ void WorldScene::MarkCameraVisible( tPointCamera* pCam, unsigned int iFilter )
    // one, and culling with the authored FOV would make objects in the extra
    // side strips pop in and out. Without Hor+ the two are identical.
    SetVisCone( ViewVector, CamPosn, pCam->GetEffectiveFOV()/1.87f );//this tweak was done to account for the pop-in along the diagonal, especially evident in the interiors//0.8726645f ); // 50 degrees 1.745329f ); //100 degrees
+   UpdateSmallThingCull( pCam );
 
    ViewVector.Mult( mDrawDist / 2.0f );
    ViewVector.Add( CamPosn );

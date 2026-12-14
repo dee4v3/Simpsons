@@ -999,20 +999,21 @@ MEMTRACK_PUSH_GROUP( "WorldRenderLayer" );
    mpWorldScene = new WorldScene;
    mpWorldScene->Init(msMaxGuts);
 
-   mStaticLoadLists.Allocate(7);
-   mLoadLists.Allocate(7);
+   static const int MAX_DYNALOAD_SLOTS = 32;
+   mStaticLoadLists.Allocate(MAX_DYNALOAD_SLOTS);
+   mLoadLists.Allocate(MAX_DYNALOAD_SLOTS);
 
-   mLoadLists.AddUse(7);
-   mStaticLoadLists.AddUse(7);
+   mLoadLists.AddUse(MAX_DYNALOAD_SLOTS);
+   mStaticLoadLists.AddUse(MAX_DYNALOAD_SLOTS);
 
-   mWorldSpheres.Allocate(10);
+   mWorldSpheres.Allocate(16);
 
    mDynaLoadState = msPreLoads;
-   mnLoadListRefs = 2000;
+   mnLoadListRefs = 3000;
    mCurLoadIndex  = -1;
 
    int i;
-   for(i=0;i<7;i++)
+   for(i=0;i<MAX_DYNALOAD_SLOTS;i++)
    {
       mStaticLoadLists[i].AllocateAll(mnLoadListRefs);
       mLoadLists[i] = &(mStaticLoadLists[i]);

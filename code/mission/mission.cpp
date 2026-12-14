@@ -1183,10 +1183,65 @@ void Mission::SetRestartDynaload( const char* loadString, const char* interior)
 
     if( strcmp( loadString, "" ) != 0 )
     {
+        // On exterior starts (no '@' interior marker), expand the dynaload list
+        // to include all exterior zones/rails for this level so the entire world
+        // renders without zone pop-in on modern hardware.
+        char expandedLoadString[512];
+        const char* finalLoadString = loadString;
+        if( strchr( loadString, '@' ) == NULL &&
+            (loadString[0] == 'l' || loadString[0] == 'L') &&
+            (loadString[1] >= '1' && loadString[1] <= '7') )
+        {
+            static const char* const kLevelExteriorZones[7] = {
+                "l1z1.p3d;l1z2.p3d;l1z3.p3d;l1z4.p3d;l1z6.p3d;l1z7.p3d;l1r1.p3d;l1r2.p3d;l1r3.p3d;l1r4a.p3d;l1r4b.p3d;l1r6.p3d;l1r7.p3d;",
+                "l2z1.p3d;l2z2.p3d;l2z3.p3d;l2z4.p3d;l2r1.p3d;l2r2.p3d;l2r3.p3d;l2r4.p3d;",
+                "l3z1.p3d;l3z2.p3d;l3z3.p3d;l3z4.p3d;l3z5.p3d;l3r1.p3d;l3r2.p3d;l3r3.p3d;l3r4.p3d;l3r5.p3d;l3r5_dam.p3d;",
+                "l4z1.p3d;l4z2.p3d;l4z3.p3d;l4z4.p3d;l4z6.p3d;l4z7.p3d;l4r1.p3d;l4r2.p3d;l4r3.p3d;l4r4a.p3d;l4r4b.p3d;l4r6.p3d;l4r7.p3d;",
+                "l5z1.p3d;l5z2.p3d;l5z3.p3d;l5z4.p3d;l5r1.p3d;l5r2.p3d;l5r3.p3d;l5r4.p3d;",
+                "l6z1.p3d;l6z2.p3d;l6z3.p3d;l6z4.p3d;l6z5.p3d;l6r1.p3d;l6r2.p3d;l6r3.p3d;l6r4.p3d;l6r5.p3d;l6r5_dam.p3d;",
+                "l7z1.p3d;l7z2.p3d;l7z3.p3d;l7z6.p3d;l7z7.p3d;l7r1.p3d;l7r2.p3d;l7r3.p3d;l7r6.p3d;l7r7.p3d;"
+            };
+            int lvlIdx = loadString[1] - '1';
+            size_t baseLen = strlen( loadString );
+            if( baseLen + strlen( kLevelExteriorZones[lvlIdx] ) + 2 < sizeof( expandedLoadString ) )
+            {
+                strcpy( expandedLoadString, loadString );
+                if( baseLen > 0 && expandedLoadString[baseLen - 1] != ';' &&
+                    expandedLoadString[baseLen - 1] != ':' &&
+                    expandedLoadString[baseLen - 1] != '&' &&
+                    expandedLoadString[baseLen - 1] != '*' )
+                {
+                    expandedLoadString[baseLen++] = ';';
+                    expandedLoadString[baseLen] = '\0';
+                }
+                // Append any exterior zone not already listed in loadString
+                const char* cur = kLevelExteriorZones[lvlIdx];
+                while( *cur != '\0' )
+                {
+                    const char* semi = strchr( cur, ';' );
+                    if( !semi ) break;
+                    size_t tokLen = static_cast<size_t>( semi - cur );
+                    char tok[32];
+                    if( tokLen < sizeof( tok ) )
+                    {
+                        memcpy( tok, cur, tokLen );
+                        tok[tokLen] = '\0';
+                        if( strstr( expandedLoadString, tok ) == NULL )
+                        {
+                            strcat( expandedLoadString, tok );
+                            strcat( expandedLoadString, ";" );
+                        }
+                    }
+                    cur = semi + 1;
+                }
+                finalLoadString = expandedLoadString;
+            }
+        }
+
         mDynaloadLoc = new ZoneEventLocator;
         mDynaloadLoc->AddRef();
-        mDynaloadLoc->SetZoneSize( strlen(loadString) + 1 );
-        mDynaloadLoc->SetZone( loadString );
+        mDynaloadLoc->SetZoneSize( strlen(finalLoadString) + 1 );
+        mDynaloadLoc->SetZone( finalLoadString );
         mDynaloadLoc->SetPlayerEntered();
 
         if(interior)
