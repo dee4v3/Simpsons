@@ -23,7 +23,7 @@
 #endif
 
 #ifdef RAD_WIN32
-    #include <p3d/platform/win32/plat_types.hpp>
+    #include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\platform\win32\plat_types.hpp>
 #endif
 
 

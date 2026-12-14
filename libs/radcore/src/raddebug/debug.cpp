@@ -479,6 +479,8 @@ void rDebuggerString_Implementation( const char* string )
 
         char buffer[ 257];
 
+        unsigned int i = 0;
+
         unsigned int length = strlen( string );
 
         if ( length != 0 )

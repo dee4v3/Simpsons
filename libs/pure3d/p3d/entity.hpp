@@ -6,8 +6,8 @@
 #ifndef _ENTITY_HPP
 #define _ENTITY_HPP
 
-#include <p3d/p3dtypes.hpp>
-#include <p3d/refcounted.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\p3dtypes.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\refcounted.hpp>
 #include <radmemory.hpp>
 
 // a class to uniquly identify things, stores a 64 bit UID (hash) value and possibly a real name 

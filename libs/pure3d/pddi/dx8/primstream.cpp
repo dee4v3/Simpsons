@@ -49,7 +49,7 @@ d3dPrimStream::d3dPrimStream(d3dContext* c) :
 
     for(int i=0; i < PRIM_STREAM_BUFFER_COUNT; i++)
     {
-        HRESULT res = d3d->CreateVertexBuffer(VERTEX_BUFFER_SIZE, 0 /*D3DUSAGE_WRITEONLY*/, 0, D3DPOOL_MANAGED, &bufferRing[i]);
+        HRESULT res = d3d->CreateVertexBuffer(VERTEX_BUFFER_SIZE, 0 /*D3DUSAGE_WRITEONLY*/, 0, D3DPOOL_MANAGED, &bufferRing[i], 0);
         DDVERIFY(res);
     }
 
@@ -107,10 +107,12 @@ void d3dPrimStream::Begin(pddiPrimType type, unsigned vMask, pddiBaseShader* s, 
 
 void d3dPrimStream::Reset(bool dup)
 {
-    unsigned char* bufferPtr = NULL;
+    void* bufferPtr = NULL;
     HRESULT res = buffer->Lock(0, 0, &bufferPtr, 0);
     DDVERIFY(res);
     locked = true;
+
+    unsigned char* byteBufferPtr = static_cast<unsigned char*>(bufferPtr);
 
     if(dup && (nDup > 0))
     {
@@ -118,7 +120,7 @@ void d3dPrimStream::Reset(bool dup)
         // flushed right in the middle of a strip.  We copy one vertex for
         // a linestrip, and two for a tristrip.
         memcpy(bufferPtr, dupBuf, stride*nDup);
-        bufferPtr += stride*nDup;
+        byteBufferPtr += stride*nDup;
         nVertex = nDup;
         expected += nDup;
     }
@@ -128,35 +130,35 @@ void d3dPrimStream::Reset(bool dup)
         expected -= nVertex;
     }
 
-    coord = (pddiVector*)bufferPtr;
+    coord = (pddiVector*)byteBufferPtr;
     stride = sizeof(float)*3;
-    bufferPtr += sizeof(pddiVector);
+    byteBufferPtr += sizeof(pddiVector);
 
     if(vertexProgram->GetFormat() & PDDI_V_NORMAL)
     {
-        normal = (pddiVector*)bufferPtr;
+        normal = (pddiVector*)byteBufferPtr;
         stride += sizeof(float)*3;
-        bufferPtr += sizeof(float)*3;
+        byteBufferPtr += sizeof(float)*3;
     }
 
     if(vertexProgram->GetFormat() & PDDI_V_COLOUR)
     {
-        colour = (pddiColour*)bufferPtr;
+        colour = (pddiColour*)byteBufferPtr;
         stride += sizeof(unsigned);
-        bufferPtr += sizeof(unsigned);
+        byteBufferPtr += sizeof(unsigned);
     }
     else if((vertexProgram->GetFormat() & PDDI_V_COLOUR2) && (nColourSets > 0))
     {
-        colour = (pddiColour*)bufferPtr;
+        colour = (pddiColour*)byteBufferPtr;
         stride += sizeof(unsigned)*nColourSets;
-        bufferPtr += sizeof(unsigned)*nColourSets;
+        byteBufferPtr += sizeof(unsigned)*nColourSets;
     }
 
     if(nUV)
     {
-        uv = (pddiVector2*)bufferPtr;
+        uv = (pddiVector2*)byteBufferPtr;
         stride += sizeof(float)*2*nUV;
-        bufferPtr += sizeof(float)*2*nUV;
+        byteBufferPtr += sizeof(float)*2*nUV;
     }
 }
 
@@ -175,11 +177,12 @@ void d3dPrimStream::Flush()
         return;
     }
 
+    bool openedScene = context->BeginDrawScene();
     for(int i = 0; i < shader->GetPasses(); i++)
     {
         shader->SetMaterial(i);
-        d3d->SetVertexShader(vertexProgram->GetD3DVS());
-        d3d->SetStreamSource(0, buffer, stride);
+        vertexProgram->Bind(d3d);
+        d3d->SetStreamSource(0, buffer, 0, stride);
         HRESULT res = d3d->DrawPrimitive(primitiveType, 0, VertsToPrims(primTypePDDI,nVertex));
         DDVERIFY(res);
 
@@ -192,6 +195,7 @@ void d3dPrimStream::Flush()
 #endif
 
     }
+    context->EndDrawScene(openedScene);
 
     NextBuffer();
     expected -= nVertex;

@@ -493,7 +493,16 @@ void Game::Run()
 
         BEGIN_PROFILE( "GameLoop" )
 
+        // Wait for the millisecond timer to advance. Uncapped on a modern
+        // GPU, a frame can take under 1 ms and would then last 0 ms, and
+        // parts of the simulation divide by the frame time (for example
+        // TrafficLocomotion's speed and Character's velocity). This caps the
+        // loop at 1000 frames a second and changes nothing at normal rates.
         unsigned newTime =  radTimeGetMilliseconds();
+        while( newTime == time )
+        {
+            newTime = radTimeGetMilliseconds();
+        }
         unsigned elapsed = newTime - time;
         time = newTime;
 

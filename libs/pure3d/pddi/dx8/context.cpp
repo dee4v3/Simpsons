@@ -15,6 +15,7 @@
 #include "shaders/simpleshader.hpp"
 
 #include <math.h>
+#include <string.h>
 
 //-------------------------------------------------------------------
 // these tables convert pddi enums into the corresponding
@@ -58,7 +59,7 @@ static D3DCULL cullTable[] =
 };
 
 // pddiStencilMode
-static stencilTable[] = 
+static _D3DSTENCILOP stencilTable[] =
 {
     D3DSTENCILOP_KEEP,
     D3DSTENCILOP_ZERO,
@@ -458,12 +459,12 @@ public:
         pddiMatrix tmp, transpose;
         tmp.Mult(*m, *context->GetMatrix(PDDI_MATRIX_MODELVIEW));
 
-        LPDIRECT3DDEVICE8 m_pd3dDevice = context->GetDisplay()->GetD3DDevice();
+        LPDIRECT3DDEVICE9 m_pd3dDevice = context->GetDisplay()->GetD3DDevice();
 
         transpose.Transpose(tmp);
 
         PDDIASSERT("A single vertex buffer may not have more than 25 bones. Use 'p3dprimgroup -m 25' one to split up prim groups" && ((17 + (index*3) + 2) < 96));
-        m_pd3dDevice->SetVertexShaderConstant(17 + (index*3), &transpose,   3 );
+        m_pd3dDevice->SetVertexShaderConstantF(17 + (index*3), (float*)& transpose, 3);
     }
 
     void Begin(void)
@@ -714,15 +715,6 @@ void d3dContext::DrawSync(void)
 {
 }
 
-void d3dContext::DetectSkinVertexProcessor(  )
-{
-    DWORD value;
-    d3d->GetRenderState( D3DRS_SOFTWAREVERTEXPROCESSING, &value );
-    if( !IsHardwareVertexShader( ) && !value ){
-        d3d->SetRenderState( D3DRS_SOFTWAREVERTEXPROCESSING, true );
-        d3d->GetRenderState( D3DRS_SOFTWAREVERTEXPROCESSING, &value );
-    }
-}
 void d3dContext::LoadHardwareMatrix(pddiMatrixType id)
 {
     ADD_STAT(PDDI_STAT_MATRIX_OPS, 1);
@@ -908,7 +900,7 @@ void d3dContext::UploadLights(void)
         ADD_STAT(PDDI_STAT_LIGHT_OPS, 1);
 
         D3DCOLORVALUE black = {0,0,0,0};
-        D3DLIGHT8 light;
+        D3DLIGHT9 light;
         light.Type = lightTable[state.lightingState->light[handle].type];
         d3dColourValue(state.lightingState->light[handle].colour, &light.Diffuse);
         light.Specular = light.Diffuse;
@@ -1108,10 +1100,20 @@ void d3dContext::SetZWrite(bool write)
     d3d->SetRenderState(D3DRS_ZWRITEENABLE, write);
 }
 
+// The original's D3DRS_ZBIAS took whole steps from 0 to 16, larger drawing
+// nearer the viewer. Its D3D9 replacement, D3DRS_DEPTHBIAS, takes a float
+// depth offset (depth runs 0 to 1, negative is nearer) passed in the DWORD's
+// bits. Each old step becomes one step of a 16-bit depth buffer.
+static const float depthBiasPerZBiasStep = 1.0f / 65536.0f;
+
 void d3dContext::SetZBias(float bias)
 {
     pddiBaseContext::SetZBias(bias);
-    d3d->SetRenderState(D3DRS_ZBIAS, (int)bias);
+
+    float depthBias = -(float)(int)bias * depthBiasPerZBiasStep;
+    DWORD depthBiasBits;
+    memcpy(&depthBiasBits, &depthBias, sizeof(depthBiasBits));
+    d3d->SetRenderState(D3DRS_DEPTHBIAS, depthBiasBits);
 }
 
 void d3dContext::SetZRange(float n, float f)
@@ -1183,25 +1185,27 @@ void d3dContext::SetFog(pddiColour colour, float start, float end)
 
 unsigned d3dContext::SetRenderTarget(pddiTexture* texture)
 {
-    IDirect3DSurface8* depth;
+    IDirect3DSurface9* depth;
     d3d->GetDepthStencilSurface(&depth);
 
     if (!texture)
     {
-        LPDIRECT3DSURFACE8 backBuffer = NULL;
-        d3d->GetBackBuffer(0,D3DBACKBUFFER_TYPE_MONO,&backBuffer);
-        d3d->SetRenderTarget(backBuffer,depth);
+        LPDIRECT3DSURFACE9 backBuffer = NULL;
+        d3d->GetBackBuffer(0,0, D3DBACKBUFFER_TYPE_MONO,&backBuffer);
+        d3d->SetRenderTarget(0,backBuffer);
+        d3d->SetDepthStencilSurface(depth);
         backBuffer->Release();
     }
     else
     {
         d3dTexture* tex = (d3dTexture*)texture;
         PDDIASSERT(tex->IsRenderTarget());
-        LPDIRECT3DSURFACE8 surface;
+        LPDIRECT3DSURFACE9 surface;
         tex->GetTexture()->GetSurfaceLevel(0, &surface);
         if (surface)
         {
-            d3d->SetRenderTarget(surface,depth);
+            d3d->SetRenderTarget(0,surface);
+            d3d->SetDepthStencilSurface(depth);
         }
         surface->Release();
     }
@@ -1256,66 +1260,108 @@ void d3dContext::PickVSLights(int* pick)
 void d3dContext::LoadSkinConstants(pddiShader* shader)
 {
     UploadLights(); // TODO : use pddi light info, not D3D
-
-    LPDIRECT3DDEVICE8 m_pd3dDevice = GetDisplay()->GetD3DDevice();
+    LPDIRECT3DDEVICE9 m_pd3dDevice = GetDisplay()->GetD3DDevice();
 
     // Some basic constants
-    float constants[4] = {0.f, 1.f, 256.0f,0.5f};
-
-    D3DLIGHT8 light0, light1, light2, light3;
+    float constants[4] = { 0.f, 1.f, 256.0f, 0.5f };
+    D3DLIGHT9 light0, light1, light2, light3;
     d3dShaderInfo info;
-
     int pick[4];
     PickVSLights(pick);
-
     m_pd3dDevice->GetLight((pick[0] == -1) ? 0 : pick[0], &light0);
     m_pd3dDevice->GetLight((pick[1] == -1) ? 0 : pick[1], &light1);
     m_pd3dDevice->GetLight((pick[2] == -1) ? 0 : pick[2], &light2);
     m_pd3dDevice->GetLight((pick[3] == -1) ? 0 : pick[3], &light3);
-
     ((d3dShader*)shader)->GetShaderInfo(&info);
 
     D3DCOLORVALUE specular, diffuse, emissive, ambient, ambientLight;
-    D3DCOLORVALUE black = {0,0,0,0};
-
+    D3DCOLORVALUE black = { 0,0,0,0 };
     d3dColourValue(info.specular, &specular);
     d3dColourValue(info.diffuse, &diffuse);
     d3dColourValue(info.emissive, &emissive);
     d3dColourValue(info.ambient, &ambient);
     d3dColourValue(GetAmbientLight(), &ambientLight);
 
-    if(emissive.a == 0.0f)
+    if (emissive.a == 0.0f)
     {
         emissive.a = diffuse.a;
         diffuse.a = 0.0f;
     }
-
     emissive.r += (ambient.r * ambientLight.r);
     emissive.g += (ambient.g * ambientLight.g);
     emissive.b += (ambient.b * ambientLight.b);
     emissive.a += (ambient.a * ambientLight.a);
-
     specular.a = info.shininess;
 
     // Vertex shader operations use transposed matrices
     pddiMatrix matProj, matProjTranspose;
-    m_pd3dDevice->GetTransform( D3DTS_PROJECTION, (D3DMATRIX*)&matProj );
+    m_pd3dDevice->GetTransform(D3DTS_PROJECTION, (D3DMATRIX*)&matProj);
     matProjTranspose.Transpose(matProj);
 
-    // Set the vertex shader constants
-    m_pd3dDevice->SetVertexShaderConstant(  0, &constants,    1 );
-    m_pd3dDevice->SetVertexShaderConstant(  2, &matProjTranspose, 4 );
-    m_pd3dDevice->SetVertexShaderConstant(  6, &diffuse, 1 );
-    m_pd3dDevice->SetVertexShaderConstant(  7, &specular, 1 );
-    m_pd3dDevice->SetVertexShaderConstant(  8, &emissive,  1 );
-    m_pd3dDevice->SetVertexShaderConstant(  9, &light0.Direction,   1 );
-    m_pd3dDevice->SetVertexShaderConstant(  10, (pick[0] == -1) ? &black : &light0.Diffuse, 1 );
-    m_pd3dDevice->SetVertexShaderConstant(  11, &light1.Direction,   1 );
-    m_pd3dDevice->SetVertexShaderConstant(  12, (pick[1] == -1) ? &black : &light1.Diffuse, 1 );
-    m_pd3dDevice->SetVertexShaderConstant(  13, &light2.Direction,   1 );
-    m_pd3dDevice->SetVertexShaderConstant(  14, (pick[2] == -1) ? &black : &light2.Diffuse, 1 );
-    m_pd3dDevice->SetVertexShaderConstant(  15, &light3.Direction,   1 );
-    m_pd3dDevice->SetVertexShaderConstant(  16, (pick[3] == -1) ? &black : &light3.Diffuse, 1 );          
+    // Only constants are uploaded here, as in the original. The skin vertex
+    // shader is bound by d3dPrimBuffer::Display when the buffer is drawn.
+
+    // Set the vertex shader constants - note the change from SetVertexShaderConstant to SetVertexShaderConstantF
+    // Note: We're treating all these structures as arrays of floats, which is what DirectX9 expects
+
+    // Basic constants
+    m_pd3dDevice->SetVertexShaderConstantF(0, constants, 1);
+
+    // Projection matrix - already in the right format (array of 16 floats = 4 register slots)
+    m_pd3dDevice->SetVertexShaderConstantF(2, (float*)&matProjTranspose, 4);
+
+    // Material properties - D3DCOLORVALUE is {r,g,b,a} which maps directly to float[4]
+    m_pd3dDevice->SetVertexShaderConstantF(6, (float*)&diffuse, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(7, (float*)&specular, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(8, (float*)&emissive, 1);
+
+    // Light directions and colors
+    float lightDir0[4] = { light0.Direction.x, light0.Direction.y, light0.Direction.z, 0.0f };
+    float lightDir1[4] = { light1.Direction.x, light1.Direction.y, light1.Direction.z, 0.0f };
+    float lightDir2[4] = { light2.Direction.x, light2.Direction.y, light2.Direction.z, 0.0f };
+    float lightDir3[4] = { light3.Direction.x, light3.Direction.y, light3.Direction.z, 0.0f };
+
+    float lightDiffuse0[4] = { 0, 0, 0, 0 };
+    float lightDiffuse1[4] = { 0, 0, 0, 0 };
+    float lightDiffuse2[4] = { 0, 0, 0, 0 };
+    float lightDiffuse3[4] = { 0, 0, 0, 0 };
+
+    if (pick[0] != -1) {
+        lightDiffuse0[0] = light0.Diffuse.r;
+        lightDiffuse0[1] = light0.Diffuse.g;
+        lightDiffuse0[2] = light0.Diffuse.b;
+        lightDiffuse0[3] = light0.Diffuse.a;
+    }
+
+    if (pick[1] != -1) {
+        lightDiffuse1[0] = light1.Diffuse.r;
+        lightDiffuse1[1] = light1.Diffuse.g;
+        lightDiffuse1[2] = light1.Diffuse.b;
+        lightDiffuse1[3] = light1.Diffuse.a;
+    }
+
+    if (pick[2] != -1) {
+        lightDiffuse2[0] = light2.Diffuse.r;
+        lightDiffuse2[1] = light2.Diffuse.g;
+        lightDiffuse2[2] = light2.Diffuse.b;
+        lightDiffuse2[3] = light2.Diffuse.a;
+    }
+
+    if (pick[3] != -1) {
+        lightDiffuse3[0] = light3.Diffuse.r;
+        lightDiffuse3[1] = light3.Diffuse.g;
+        lightDiffuse3[2] = light3.Diffuse.b;
+        lightDiffuse3[3] = light3.Diffuse.a;
+    }
+
+    m_pd3dDevice->SetVertexShaderConstantF(9, lightDir0, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(10, lightDiffuse0, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(11, lightDir1, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(12, lightDiffuse1, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(13, lightDir2, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(14, lightDiffuse2, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(15, lightDir3, 1);
+    m_pd3dDevice->SetVertexShaderConstantF(16, lightDiffuse3, 1);
 }
 
 

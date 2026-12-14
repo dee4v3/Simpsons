@@ -231,6 +231,19 @@
     <ClInclude Include="..\..\pddi\pdditype.hpp" />
     <ClInclude Include="..\..\pddi\Pddiwin32.hpp" />
   </ItemGroup>
+  <ItemDefinitionGroup>
+    <FxCompile>
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>2.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <VariableName>%(Filename)VertexShaderTokens</VariableName>
+      <HeaderFileOutput>$(IntDir)%(Filename)_vsh.h</HeaderFileOutput>
+      <ObjectFileOutput>$(IntDir)%(Filename).cso</ObjectFileOutput>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <DisableOptimizations>false</DisableOptimizations>
+      <EnableDebuggingInformation>false</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\pddi\base\basecontext.cpp" />
     <ClCompile Include="..\..\pddi\base\baseshader.cpp" />
@@ -257,81 +270,9 @@
     <ClCompile Include="..\..\pddi\dx8\state.cpp" />
     <ClCompile Include="..\..\pddi\dx8\texture.cpp" />
     <ClCompile Include="..\..\pddi\dx8\util.cpp" />
-    <ClCompile Include="..\..\pddi\dx8\vertprog.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <CustomBuild Include="..\..\pddi\dx8\psh\hktoonshader.psh">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\psh\%(Filename).h
-bin2h ..\..\pddi\dx8\psh\%(Filename).xpu &gt;&gt; ..\..\pddi\dx8\psh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\pddi\dx8\psh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\psh\%(Filename).h
-bin2h ..\..\pddi\dx8\psh\%(Filename).xpu &gt;&gt; ..\..\pddi\dx8\psh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\..\pddi\dx8\psh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\psh\%(Filename).h
-bin2h ..\..\pddi\dx8\psh\%(Filename).xpu &gt;&gt; ..\..\pddi\dx8\psh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">..\..\pddi\dx8\psh\%(Filename).h;%(Outputs)</Outputs>
-    </CustomBuild>
-    <FxCompile Include="..\..\pddi\dx8\vsh\projtex.vsh" />
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin.vsh">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_hktoon.vsh">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_onebone.vsh">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_onebone_hktoon.vsh">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> ..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"> ..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">xsasm -t -nologo %(FullPath)
-echo char %(Filename)VertexShaderTokens[] = &gt; ..\..\pddi\dx8\vsh\%(Filename).h
-bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename).h</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'"> ..\..\pddi\dx8\vsh\%(Filename).h;%(Outputs)</Outputs>
-    </CustomBuild>
-    <FxCompile Include="..\..\pddi\dx8\vsh\util.vsh" />
+    <ClCompile Include="..\..\pddi\dx8\vertprog.cpp">
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\..\pddi\dx8\pddidx8.rc">
@@ -339,6 +280,20 @@ bin2h ..\..\pddi\dx8\vsh\%(Filename).xvu &gt;&gt; ..\..\pddi\dx8\vsh\%(Filename)
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">\atg\stable\current\pure3d\pddi\dx8</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Tune|Win32'">\atg\stable\current\pure3d\pddi\dx8</AdditionalIncludeDirectories>
     </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\pddi\dx8\psh\hktoonshader.hlsl">
+      <FileType>Document</FileType>
+    </None>
+    <None Include="..\..\pddi\dx8\vsh\projtex.hlsl">
+      <FileType>Document</FileType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin.hlsl" />
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_hktoon.hlsl" />
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_onebone.hlsl" />
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_onebone_hktoon.hlsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

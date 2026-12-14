@@ -30,8 +30,17 @@ D3DFORMAT depthFormatTable[4][7] = {
 
 bool g_videoCardLayerdShaderBusted = false;
 
+// What hardware vertex processing needs to run the built-in skin shaders
+// (vertprog.cpp, vsh/*.hlsl): vs_2_0, and constant registers c0-c16 plus a
+// matrix palette from c17 of 25 bones, 3 registers each.
+static const DWORD skinShaderVersion = D3DVS_VERSION(2, 0);
+static const DWORD skinPaletteStart = 17;
+static const DWORD skinPaletteBones = 25;
+static const DWORD skinRegistersPerBone = 3;
+static const DWORD skinShaderConstants = skinPaletteStart + skinPaletteBones * skinRegistersPerBone;
+
 //------------------------------------------------------------------------
-d3dDisplay::d3dDisplay(pddiDisplayInfo* info, LPDIRECT3D8 d)
+d3dDisplay::d3dDisplay(pddiDisplayInfo* info, LPDIRECT3D9 d)
 {
     displayInfo = info;
     d3d = d;
@@ -72,7 +81,7 @@ d3dDisplay::d3dDisplay(pddiDisplayInfo* info, LPDIRECT3D8 d)
 	m_ForceVSync = false;
 
     //[cbc]Collect display specific disable hacks here
-    D3DADAPTER_IDENTIFIER8 adaptID;
+    D3DADAPTER_IDENTIFIER9 adaptID;
     if(d && D3D_OK == d->GetAdapterIdentifier(adapterID, 0, &adaptID))
     {
         if(adaptID.VendorId == 4098)
@@ -279,12 +288,6 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
     bufferMask = bufMask;
     displayDepth = bpp;
 
-    if(!(d3dCaps.Caps2 & D3DCAPS2_CANRENDERWINDOWED) && (mode == PDDI_DISPLAY_WINDOW))
-    {
-        mode = PDDI_DISPLAY_FULLSCREEN;
-        OutputDebugString("PDDI: Cannot use a selected adapter in a window, switching to fullscreen.\n");
-    }
-
     switch(mode)
     {
         case PDDI_DISPLAY_WINDOW :
@@ -399,7 +402,11 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
     d3dpp.BackBufferHeight       = displayHeight;
     d3dpp.BackBufferFormat       = colourBufferFormat;
     d3dpp.FullScreen_RefreshRateInHz = (mode == PDDI_DISPLAY_WINDOW) ? 0 : D3DPRESENT_RATE_DEFAULT;
-    d3dpp.FullScreen_PresentationInterval = (mode == PDDI_DISPLAY_WINDOW) ? D3DPRESENT_INTERVAL_DEFAULT : (lockToVsync ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE);
+    // DX8 only applied this to fullscreen (FullScreen_PresentationInterval) and
+    // never waited for vsync in a FLIP window. DX9 applies it to windows too,
+    // and its DEFAULT waits for vsync, so use the same setting in both modes.
+    // (lockToVsync is always false in windowed mode; see above.)
+    d3dpp.PresentationInterval = lockToVsync ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE;
 
     if(d3dDevice)
     {
@@ -419,15 +426,12 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
     {
         unsigned int behavior = D3DCREATE_MULTITHREADED;
 
-        //test if hardware vertex shader is supported
-        unsigned int mainVersion, subVersion;
-        mainVersion = ( d3dCaps.VertexShaderVersion >> 8 ) & 0xff;
-        subVersion = d3dCaps.VertexShaderVersion  & 0xff;
-
-        if( mainVersion >= 1 && subVersion >= 1 )
-            hwVertexShader = true;        
-        else
-            hwVertexShader = false;
+        // Test if the hardware can run the skin vertex shaders. The original
+        // tested for vs 1.1 with "main >= 1 && sub >= 1", which worked because
+        // DX8 reported 1.1 for every capable card. DX9 reports the real
+        // version (2.0, 3.0), where the sub version is 0.
+        hwVertexShader = (d3dCaps.VertexShaderVersion >= skinShaderVersion) &&
+                         (d3dCaps.MaxVertexShaderConst >= skinShaderConstants);
 
         if(d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
         {            
@@ -450,7 +454,7 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
         // Get the initial gamma ramp.
         if( d3dDevice != NULL )
         {
-            d3dDevice->GetGammaRamp(&initialGammaRamp);
+            d3dDevice->GetGammaRamp(0, &initialGammaRamp);
             for(int i = 0; i < 256; i++)
             {
                 initialGammaRamp.red[i] = (int(initialGammaRamp.red[i]) << 8) | 0xff;
@@ -482,12 +486,12 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
 	if(init->enableSnapshot)
     {
 
-		LPDIRECT3DSURFACE8 pRenderTarget;
-		d3dDevice->GetRenderTarget(&pRenderTarget);
+		LPDIRECT3DSURFACE9 pRenderTarget;
+		d3dDevice->GetRenderTarget(0, &pRenderTarget);
 		D3DSURFACE_DESC descRenderTarget;
 		pRenderTarget->GetDesc(&descRenderTarget);
     
-        DDVERIFY(d3dDevice->CreateTexture(descRenderTarget.Width, descRenderTarget.Height, 1, D3DUSAGE_RENDERTARGET, /*descRenderTarget.Format*/D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &snapshot));
+        DDVERIFY(d3dDevice->CreateTexture(descRenderTarget.Width, descRenderTarget.Height, 1, D3DUSAGE_RENDERTARGET, /*descRenderTarget.Format*/D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &snapshot, 0));
         pRenderTarget->Release();
 
         D3DDEVICE_CREATION_PARAMETERS dcp;
@@ -498,7 +502,7 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
         d3d->GetAdapterDisplayMode(dcp.AdapterOrdinal, &dm);
 
 		//create temporary front buffer
-        DDVERIFY(d3dDevice->CreateImageSurface(dm.Width, dm.Height, D3DFMT_A8R8G8B8, &frontTmpBuffer));
+        DDVERIFY(d3dDevice->CreateOffscreenPlainSurface(dm.Width, dm.Height, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &frontTmpBuffer, NULL));
     }
 
     return d3dDevice != NULL;
@@ -595,16 +599,16 @@ unsigned d3dDisplay::Screenshot(pddiColour* buffer, int nBytes, const pddiRect& 
     {
         // create a temp destination buffer the size of the whole screen
         // it'll be in a fixed format we can copy easily
-        LPDIRECT3DSURFACE8 dest;
-        DDVERIFY( d3dDevice->CreateImageSurface( width, height, colourBufferFormat, &dest ) ); // TODO : breaks in 16bpp
+        LPDIRECT3DSURFACE9 dest;
+        DDVERIFY( d3dDevice->CreateOffscreenPlainSurface( width, height, colourBufferFormat, D3DPOOL_SCRATCH, &dest, 0 ) ); // TODO : breaks in 16bpp
 
         // grab the back buffer
-        LPDIRECT3DSURFACE8 src;
-        DDVERIFY( d3dDevice->GetBackBuffer( 0, D3DBACKBUFFER_TYPE_MONO, &src) );
+        LPDIRECT3DSURFACE9 src;
+        DDVERIFY( d3dDevice->GetBackBuffer( 0, 0, D3DBACKBUFFER_TYPE_MONO, &src) );
 
         // suck the bits out of the back buffer
         POINT origin = {0,0};
-        HRESULT res = d3dDevice->CopyRects( src, &rect, 1, dest, &origin );
+        HRESULT res = d3dDevice->StretchRect(src, &rect, dest, NULL, D3DTEXF_NONE);
 
         // copy the bits across to the supplied colour buffer
         D3DLOCKED_RECT lock;
@@ -638,12 +642,12 @@ unsigned d3dDisplay::Screenshot(pddiColour* buffer, int nBytes, const pddiRect& 
         d3d->GetAdapterDisplayMode(dcp.AdapterOrdinal, &dm);
 
         // create a surface
-        LPDIRECT3DSURFACE8 src;
-        DDVERIFY(d3dDevice->CreateImageSurface(dm.Width, dm.Height, D3DFMT_A8R8G8B8, &src));
+        LPDIRECT3DSURFACE9 src;
+        DDVERIFY(d3dDevice->CreateOffscreenPlainSurface(dm.Width, dm.Height, D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &src, 0));
 
         // this copies the bits from the front buffer
 //        DDVERIFY(d3dDevice->GetFrontBuffer(src));
-		d3dDevice->GetFrontBuffer(src);
+		d3dDevice->GetFrontBufferData(0, src);
 
         // get real location in windowed mode
         if(displayMode == PDDI_DISPLAY_WINDOW)
@@ -726,7 +730,7 @@ void d3dDisplay::SetGamma(float r, float g, float b)
         gamma.blue[i] =  (WORD)(65535.0 * __min(1.0, gcb));
     }
 
-    d3dDevice->SetGammaRamp(D3DSGR_CALIBRATE, &gamma);
+    d3dDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &gamma);
 }
 
 
@@ -741,7 +745,7 @@ void d3dDisplay::Snapshot(void)
         
         // this copies the bits from the front buffer
 //        DDVERIFY(d3dDevice->GetFrontBuffer(src));
-		d3dDevice->GetFrontBuffer( frontTmpBuffer );
+		d3dDevice->GetFrontBufferData(0, frontTmpBuffer );
 
 		RECT rect; 
 		rect.top = 0;
@@ -760,10 +764,10 @@ void d3dDisplay::Snapshot(void)
             OffsetRect(&rect, upperLeft.x, upperLeft.y);
         }
 
-        LPDIRECT3DSURFACE8 snapshotSurface;     
+        LPDIRECT3DSURFACE9 snapshotSurface;     
         snapshot->GetSurfaceLevel(0, &snapshotSurface);
 
-		d3dDevice->CopyRects( frontTmpBuffer, &rect, 1, snapshotSurface, &corner );
+		d3dDevice->StretchRect( frontTmpBuffer, &rect, snapshotSurface, NULL, D3DTEXF_NONE);
 	     snapshotSurface->Release();		
 
 /*		

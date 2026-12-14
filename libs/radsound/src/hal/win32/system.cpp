@@ -10,6 +10,8 @@
 #include "..\common\banner.hpp"
 #include "..\common\memoryregion.hpp"
 #include <radplatform.hpp>
+#include <dsound.h>
+#pragma comment(lib, "dsound.lib")
 
 //============================================================================
 // Local Definitions
@@ -85,10 +87,10 @@ void radSoundHalSystem::Initialize( const SystemDescription & systemDescription 
 
     HRESULT hr = ::CoCreateInstance
     (
-        CLSID_DirectSound8,
+        CLSID_DirectSound,
         NULL,
         CLSCTX_INPROC_SERVER,
-        IID_IDirectSound8,
+        IID_IDirectSound,
         (void**) & m_xIDirectSound
     );
 

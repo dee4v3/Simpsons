@@ -82,7 +82,7 @@
 
 // Release build config, no debugging at all, maximum speed
 #ifdef RAD_RELEASE
-#include<p3d/buildconfig_release.hpp>
+#include<C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d\buildconfig_release.hpp>
 #endif
 
 #endif

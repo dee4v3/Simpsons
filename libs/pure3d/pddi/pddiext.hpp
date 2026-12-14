@@ -317,7 +317,7 @@ public:
         float shininess;
     };
 
-    virtual void     AddVertexProgram(const char* name, void* tokens) = 0;
+    virtual void     AddVertexProgram(const char* name) = 0; //NEED TO CHANGE!!
     virtual unsigned GetVertexProgram(const char* name, pddiPrimType primType, unsigned mask, unsigned aux) = 0;
     virtual void     SetBufferProgram(pddiPrimBuffer* buf, unsigned program) = 0;
     virtual void     SetStreamProgram(unsigned program) = 0;

@@ -403,7 +403,8 @@ void d3dPrimBuffer::SetNumVertices(int count)
                                                       usage,
                                                       0,
                                                       D3DPOOL_MANAGED,
-                                                      &buffer);
+                                                      &buffer,
+                                                      0);
     pddiMemRegAlloc(buffer, vertexProgram->GetStride() * maxVertex);
     DDVERIFY(res);
 }
@@ -428,7 +429,7 @@ void d3dPrimBuffer::SetNumIndices(int count)
         if( ( vertexMask & PDDI_V_INDICES ) & (!context->IsHardwareVertexShader( )) )          //skin
             usage |= D3DUSAGE_SOFTWAREPROCESSING;
 
-        HRESULT res = d3d->CreateIndexBuffer(count * sizeof(unsigned short), usage, D3DFMT_INDEX16, D3DPOOL_MANAGED, &indices);
+        HRESULT res = d3d->CreateIndexBuffer(count * sizeof(unsigned short), usage, D3DFMT_INDEX16, D3DPOOL_MANAGED, &indices, 0);
         DDVERIFY(res);
         pddiMemRegAlloc(indices, count * sizeof(unsigned short));
     }
@@ -436,7 +437,7 @@ void d3dPrimBuffer::SetNumIndices(int count)
 
 pddiPrimBufferStream* d3dPrimBuffer::Lock()
 {
-    unsigned char* basePtr = 0;
+    void* basePtr = 0;
     HRESULT res = buffer->Lock(0,0,&basePtr, 0);
     DDVERIFY(res);
     lockedVertex = true;
@@ -457,11 +458,11 @@ void d3dPrimBuffer::Unlock(pddiPrimBufferStream* stream)
 unsigned char* d3dPrimBuffer::LockIndexBuffer()
 {
     PDDIASSERT(maxIndex>0);
-    unsigned char* indexData;
+    void* indexData;
     HRESULT rc = indices->Lock(0, maxIndex * sizeof(unsigned short), &indexData, 0);
     DDVERIFY(rc);
     lockedIndex = true;
-    return indexData;
+    return static_cast<unsigned char*>(indexData);
 }
 
 void d3dPrimBuffer::UnlockIndexBuffer(int count)
@@ -482,7 +483,7 @@ void* d3dPrimBuffer::LockMemImage(unsigned int size)
 { 
     PDDIASSERT(size == GetMemImageLength());
 
-    unsigned char* basePtr;
+    void* basePtr;
     HRESULT res = buffer->Lock(0,0,&basePtr, 0);
     DDVERIFY(res);
 
@@ -511,7 +512,7 @@ void d3dPrimBuffer::SetMemImageParam(unsigned param, unsigned value)
 void d3dPrimBuffer::SetIndices(unsigned short* id, int count)
 {
     PDDIASSERT(maxIndex >= count);
-    unsigned char* indexData;
+    void* indexData;
 
     HRESULT rc = indices->Lock(0, count * sizeof(unsigned short), &indexData, 0);
     DDVERIFY(rc);
@@ -542,21 +543,27 @@ void d3dPrimBuffer::Display()
     PDDIASSERT(!lockedVertex);
     PDDIASSERT(!lockedIndex);
 
+    // DX9 binds the vertex declaration separately from the vertex shader
+    // (in DX8 it was part of the shader handle), so set both
+    vertexProgram->Bind(d3d);
+    bool openedScene = context->BeginDrawScene();
+
     if(nIndex > 0)
     {
-        d3d->SetIndices(indices, 0);
-        d3d->SetVertexShader(vertexProgram->GetD3DVS());
-        d3d->SetStreamSource(0, buffer, vertexProgram->GetStride());
-        HRESULT res = d3d->DrawIndexedPrimitive(primitiveType, 0, maxVertex, 0, VertsToPrims(primTypePDDI, nIndex));
+        d3d->SetIndices(indices);
+        d3d->SetStreamSource(0, buffer, 0, vertexProgram->GetStride());
+        // DX9 moved the base vertex index from SetIndices into the draw:
+        // type, base vertex, min index, vertex count, start index, primitive count
+        HRESULT res = d3d->DrawIndexedPrimitive(primitiveType, 0, 0, maxVertex, 0, VertsToPrims(primTypePDDI, nIndex));
         DDVERIFY(res);
     }
     else  
     {
-        d3d->SetVertexShader(vertexProgram->GetD3DVS());
-        d3d->SetStreamSource(0, buffer, vertexProgram->GetStride());
+        d3d->SetStreamSource(0, buffer, 0, vertexProgram->GetStride());
         HRESULT res = d3d->DrawPrimitive(primitiveType, 0, VertsToPrims(primTypePDDI, maxVertex));
         DDVERIFY(res);
     }
+    context->EndDrawScene(openedScene);
 
 #ifdef PDDI_TRACK_STATS
 //   if(!supressPrimTally)

@@ -72,7 +72,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
-      <AdditionalIncludeDirectories>../../;../../../pure3d/;../../../radmath/;../../../radcontent/inc/;../../../poser/inc;../../../radcore/inc;..\..\..\..\code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../;../../../pure3d/;../../../radmath/;../../../radcontent/inc/;../../../poser/inc;../../../radcore/inc;..\..\..\..\code;C:\ipworkingmain\Simpsons\game\libs\pure3d\p3d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_LIB;WIN32;PNG_USER_MEM_SUPPORTED;RAD_RELEASE;RAD_PC;RAD_WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>

@@ -6,7 +6,7 @@
 #ifndef _RADMATH_QUATERNION_HPP
 #define _RADMATH_QUATERNION_HPP
 
-#include <radmath/buildconfig.hpp>
+#include <C:\ipworkingmain\Simpsons\game\libs\radmath\radmath\buildconfig.hpp>
 
 #ifdef RAD_PS2
 #include <radmath/platform/ps2/vu0microcode.hpp>

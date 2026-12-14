@@ -22,6 +22,12 @@ char DEVICE_DESCRIPTION[] = "Direct3D 8";
 
 static d3dDevice* static_d3d = NULL;
 
+// Display formats whose modes the display list includes: the 32-bit and
+// 16-bit formats DisplayBitDepth knows. DX9 display modes never use an alpha
+// format such as A8R8G8B8.
+static const D3DFORMAT displayFormats[] = { D3DFMT_X8R8G8B8, D3DFMT_R5G6B5, D3DFMT_X1R5G5B5 };
+static const int displayFormatCount = sizeof(displayFormats) / sizeof(displayFormats[0]);
+
 // initialisation function 
 __declspec(dllexport) int pddiCreate(int versionMajor, int versionMinor, pddiDevice** device)
 {
@@ -33,13 +39,13 @@ __declspec(dllexport) int pddiCreate(int versionMajor, int versionMinor, pddiDev
 
     if(!static_d3d)
     {
-        static_d3d = new d3dDevice(Direct3DCreate8(D3D_SDK_VERSION));
+        static_d3d = new d3dDevice(Direct3DCreate9(D3D_SDK_VERSION));
     }
     *device = static_d3d;
     return PDDI_OK;
 }
 
-d3dDevice::d3dDevice(LPDIRECT3D8 d3d)
+d3dDevice::d3dDevice(LPDIRECT3D9 d3d)
 {
     direct3D = d3d;
 
@@ -84,10 +90,13 @@ int d3dDevice::GetDisplayInfo(pddiDisplayInfo** info)
         nDisplay = 0;
         for(int i = 0; i < totalDisplay; i++)
         {
-            D3DADAPTER_IDENTIFIER8 identity;
-            D3DCAPS8 devCaps;
+            D3DADAPTER_IDENTIFIER9 identity;
+            D3DCAPS9 devCaps;
 
-            direct3D->GetAdapterIdentifier(i, D3DENUM_NO_WHQL_LEVEL , &identity);
+            // Flags 0 skips the slow WHQL certificate check, as the original's
+            // DX8 D3DENUM_NO_WHQL_LEVEL did. (DX9 reuses that bit value for
+            // D3DENUM_WHQL_LEVEL, which asks for the check.)
+            direct3D->GetAdapterIdentifier(i, 0, &identity);
             if(direct3D->GetDeviceCaps(i, D3DDEVTYPE_HAL, &devCaps) != D3D_OK)
                 continue;
 
@@ -98,21 +107,33 @@ int d3dDevice::GetDisplayInfo(pddiDisplayInfo** info)
             displayInfo[nDisplay].fullscreenOnly = 0;
             displayInfo[nDisplay].caps = 0;
 
-            int totalModes = direct3D->GetAdapterModeCount(i);
+            // DX8 listed the display modes of every format at once. DX9 lists
+            // one display format at a time, so gather the 32-bit and 16-bit
+            // formats the game can run in.
+            int totalModes = 0;
+            for (int f = 0; f < displayFormatCount; f++)
+            {
+                totalModes += direct3D->GetAdapterModeCount(i, displayFormats[f]);
+            }
             displayInfo[nDisplay].modeInfo = new pddiModeInfo[totalModes];
             int usefulModes = 0;
 
-            for(int j = 0; j < totalModes; j++)
+            for (int f = 0; f < displayFormatCount; f++)
             {
-                D3DDISPLAYMODE mode;
-                direct3D->EnumAdapterModes(i, j, &mode);
-                displayInfo[nDisplay].modeInfo[usefulModes].width  = mode.Width;
-                displayInfo[nDisplay].modeInfo[usefulModes].height = mode.Height;
-                    
-                displayInfo[nDisplay].modeInfo[usefulModes].bpp = DisplayBitDepth(mode.Format);
+                int formatModes = direct3D->GetAdapterModeCount(i, displayFormats[f]);
+                for (int j = 0; (j < formatModes) && (usefulModes < totalModes); j++)
+                {
+                    D3DDISPLAYMODE mode;
+                    if (direct3D->EnumAdapterModes(i, displayFormats[f], j, &mode) == D3D_OK)
+                    {
+                        displayInfo[nDisplay].modeInfo[usefulModes].width = mode.Width;
+                        displayInfo[nDisplay].modeInfo[usefulModes].height = mode.Height;
+                        displayInfo[nDisplay].modeInfo[usefulModes].bpp = DisplayBitDepth(mode.Format);
 
-                if(displayInfo[nDisplay].modeInfo[usefulModes].bpp != 0)
-                    usefulModes++;
+                        if (displayInfo[nDisplay].modeInfo[usefulModes].bpp != 0)
+                            usefulModes++;
+                    }
+                }
             }
             displayInfo[nDisplay].nDisplayModes = usefulModes;
             nDisplay++;

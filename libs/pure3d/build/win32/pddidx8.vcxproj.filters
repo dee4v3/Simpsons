@@ -217,31 +217,26 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\..\pddi\dx8\vsh\projtex.vsh">
-      <Filter>d3d\vsh</Filter>
-    </FxCompile>
-    <FxCompile Include="..\..\pddi\dx8\vsh\util.vsh">
-      <Filter>d3d\vsh</Filter>
-    </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
     <ResourceCompile Include="..\..\pddi\dx8\pddidx8.rc" />
   </ItemGroup>
   <ItemGroup>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin.vsh">
-      <Filter>d3d\vsh</Filter>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_hktoon.vsh">
-      <Filter>d3d\vsh</Filter>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_onebone.vsh">
-      <Filter>d3d\vsh</Filter>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\vsh\skin_onebone_hktoon.vsh">
-      <Filter>d3d\vsh</Filter>
-    </CustomBuild>
-    <CustomBuild Include="..\..\pddi\dx8\psh\hktoonshader.psh">
+    <None Include="..\..\pddi\dx8\psh\hktoonshader.hlsl">
       <Filter>d3d\psh</Filter>
-    </CustomBuild>
+    </None>
+    <None Include="..\..\pddi\dx8\vsh\projtex.hlsl">
+      <Filter>d3d\vsh</Filter>
+    </None>
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin.hlsl">
+      <Filter>d3d\vsh</Filter>
+    </FxCompile>
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_hktoon.hlsl">
+      <Filter>d3d\vsh</Filter>
+    </FxCompile>
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_onebone.hlsl">
+      <Filter>d3d\vsh</Filter>
+    </FxCompile>
+    <FxCompile Include="..\..\pddi\dx8\vsh\skin_onebone_hktoon.hlsl">
+      <Filter>d3d\vsh</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

@@ -12,7 +12,7 @@
 //========================================
 // System Includes
 //========================================
-#include <p3d/pure3d.hpp>
+#include <pure3d.hpp>
 #include <raddebug.hpp>
 #include <raddebugwatch.hpp>
 

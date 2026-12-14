@@ -6,9 +6,9 @@
 #ifndef _RADMATH_TRIG_HPP
 #define _RADMATH_TRIG_HPP
 
-#include <radmath/buildconfig.hpp>
+#include <radmath\buildconfig.hpp>
 #include <math.h>
-#include <radmath/util.hpp>
+#include <radmath\util.hpp>
 
 #ifdef RAD_PS2
 #include <radmath/platform/ps2/vu0microcode.hpp>

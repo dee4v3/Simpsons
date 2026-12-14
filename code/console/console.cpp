@@ -1445,30 +1445,30 @@ const tNameInsensitive& Console::TabComplete
 static const char* gWhiteSpace = " \t\r\n";
 static const char* gEndOfToken = " \t\r\n,();[]{}+/*!@#$%^&:\"<>?'`~";
 
-char *Console::SkipWhiteSpace(const char *string)
+const char* Console::SkipWhiteSpace(const char* string)
 {
-    //this function should never be called with an invalid string
-    char *temp = const_cast<char*>(string);
+    // This function should never be called with an invalid string
+    const char* temp = string;  // No need for const_cast anymore
     while (true)
     {
-        //break on an end of string character
+        // Break on an end of string character
         if (*temp == '\0')
             break;
 
-        //break when a non-white space character is found
-        char *found = strchr(gWhiteSpace, *temp);
-        if (! found)
+        // Break when a non-white space character is found
+        const char* found = strchr(gWhiteSpace, *temp);
+        if (!found)
             break;
 
-        //see if we found an eol char
+        // See if we found an eol char
         if (*found == '\n')
             mLineNumber++;
 
-        //check the next character
+        // Check the next character
         temp++;
     }
-    
-    return (temp);
+
+    return temp;
 }
 
 
@@ -1564,33 +1564,30 @@ bool Console::FoundComment(char** stringPtr)
 // Return:      
 //
 //==============================================================================
-char* Console::FindTokenEnd( const char* string )
+const char* Console::FindTokenEnd(const char* string)
 {
-    //this function should never be called with an invalid string
-    char *temp = const_cast<char*>(string);
-    bool finished = false;
+    const char* temp = string;  // No need for const_cast anymore
     while (true)
     {
-        //break on an end of string character
+        // Break on an end of string character
         if (*temp == '\0')
             break;
 
-        //break on an end of token character
-        char *found = strchr(gEndOfToken, *temp);
+        // Break on an end of token character
+        const char* found = strchr(gEndOfToken, *temp);
         if (found)
         {
-            //see if we found an eol char
+            // See if we found an eol char
             if (*found == '\n')
                 mLineNumber++;
-
             break;
         }
 
-        //neither was found, check the next character
+        // Neither was found, check the next character
         temp++;
     }
-    
-    return (temp);
+
+    return temp;
 }
 
 
@@ -1647,7 +1644,7 @@ char* Console::GetNextToken(char **stringPtr, char *tokenBuffer)
     //skip comments and white space until we reach the beginning of a valid token
     while (true)
     {
-        tokenPtr = SkipWhiteSpace(tokenPtr);
+        tokenPtr = const_cast<char*>(SkipWhiteSpace(tokenPtr));
         if (! FoundComment(&tokenPtr))
             break;
     }
@@ -1688,7 +1685,7 @@ char* Console::GetNextToken(char **stringPtr, char *tokenBuffer)
     //else find the end of the token
     else
     {
-        tokenEnd = FindTokenEnd(tokenPtr);
+        tokenEnd = const_cast<char*>(FindTokenEnd(tokenPtr));
 
         //if 0 was returned, the token ends on a '\0'
         if (! tokenEnd)

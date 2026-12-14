@@ -5,7 +5,6 @@
 #include "hktoonshader.hpp"
 #include "direct3d.hpp"
 
-#include "../psh/hktoonshader.h"
 
 //#define  TOON_USE_PS
 
@@ -23,8 +22,8 @@ pddiShadeColourTable d3dHKToonShader::colourTable[] =
 
 pddiShadeTextureTable d3dHKToonShader::textureTable[] = 
 {
-    {PDDI_SP_BASETEX , SHADE_TEXTURE(SetTexture)},
-    {PDDI_SP_HCTOON , SHADE_TEXTURE(SetTuneMap)},
+    {PDDI_SP_BASETEX , SHADE_TEXTURE(&d3dHKToonShader::SetTexture)},
+    {PDDI_SP_HCTOON , SHADE_TEXTURE(&d3dHKToonShader::SetTuneMap)},
     {PDDI_SP_NULL , NULL}
 };
 
@@ -47,7 +46,7 @@ d3dHKToonShader::d3dHKToonShader(d3dContext* c) :
     m_pTuneMap(NULL)
 {
 #ifdef TOON_USE_PS
-	LPDIRECT3DDEVICE8 d3d = context->GetDisplay()->GetD3DDevice();
+	LPDIRECT3DDEVICE9 d3d = context->GetDisplay()->GetD3DDevice();
     d3d->CreatePixelShader( ((const DWORD*)hktoonshaderPixelShaderTokens),  &m_PixelShaderHandle);
 #endif
 
@@ -106,7 +105,7 @@ static D3DCULL oldCull;
 
 void d3dHKToonShader::PreRender(void)
 {
-   LPDIRECT3DDEVICE8 d3d = context->GetDisplay()->GetD3DDevice();
+   LPDIRECT3DDEVICE9 d3d = context->GetDisplay()->GetD3DDevice();
 #ifdef TOON_USE_PS
    d3d->SetPixelShader(m_PixelShaderHandle);
 
@@ -125,7 +124,7 @@ void d3dHKToonShader::PreRender(void)
 
 void d3dHKToonShader::PostRender(void)
 {
-   LPDIRECT3DDEVICE8 d3dDevice = context->GetDisplay()->GetD3DDevice();
+   LPDIRECT3DDEVICE9 d3dDevice = context->GetDisplay()->GetD3DDevice();
 #ifdef TOON_USE_PS
    d3dDevice->SetPixelShader(NULL);
 #endif
