@@ -2,9 +2,9 @@
 
 This is the original 2003 PC source code of *The Simpsons: Hit & Run*, updated to build with modern Visual Studio and to run natively on today's Windows PCs through Direct3D 9. You don't need an emulator or a graphics wrapper.
 
-> **Game files are not included.** This repository contains source code only. To play, you need the files from your own copy of the original PC game. See [Add your game files](#2-add-your-game-files).
+> **Not all files are included.** This repository contains source code, but "Art" and "documents" is not included. 
 
-The first commit is the untouched original source code. Everything after it is the port.
+The first commit is the initial fixes made to begin the switch from DX8 to DX9 in source code. 
 
 ---
 
@@ -70,7 +70,7 @@ git clone -b dx9-renderer https://github.com/dee4v3/Simpsons.git C:\ipworkingmai
 
 ### 2. Add your game files
 
-Copy everything from your installed game's folder (the `art` and `movies` folders, the `.rcf` archives, `binkw32.dll` and the rest) into `cd\PC`. Git ignores the whole `cd` folder, so these files stay on your PC.
+Copy everything from your previously installed game's folder (the `art` and `documents` folders, the `.rcf` archives, `binkw32.dll` and the rest) into `cd\PC`. Git ignores the whole `cd` folder, so these files stay on your PC. 'art' and 'documents' are not included in this repo.
 
 > If you want to keep the original 2003 `Simpsons.exe` to compare against, rename it first (for example to `Simpsons-2003-original.exe`). The build writes its own `Simpsons.exe`.
 
