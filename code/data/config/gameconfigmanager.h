@@ -52,6 +52,12 @@ public:
     // registered config handlers.
     bool LoadConfigFile();
 
+    // Loads only the given handler's section of the config file into it,
+    // whether or not it is registered.  For settings needed before the
+    // config file is loaded as a whole, such as the display mode at start-up.
+    // Returns true if the section was found.
+    bool LoadConfigSection( GameConfigHandler* handler );
+
     // Prompts for config data from registered config handlers and
     // saves it to the config file.
     bool SaveConfigFile();
@@ -65,8 +71,16 @@ private:
     GameConfigManager( const GameConfigManager& );
     GameConfigManager& operator= ( const GameConfigManager& );
 
+    // Reads the config file, up to maxSize bytes, and loads it into every
+    // registered handler, or only into onlyHandler if that is not NULL.
+    // Returns false if the file could not be read or, for onlyHandler, has
+    // no section for it.
+    bool ReadConfigFile( GameConfigHandler* onlyHandler, int maxSize );
+
     // Loads all config data from the config string.
     void LoadFromConfig( ConfigString& config );
+    // Loads one handler's section from the config string, if it has one.
+    bool LoadSectionFromConfig( ConfigString& config, GameConfigHandler* handler );
     // Saves all config data to the config string.
     void SaveToConfig( ConfigString& config );
 
