@@ -26,6 +26,7 @@
 // Pure3D
 #include <p3d/loadmanager.hpp>
 #include <p3d/utility.hpp>
+#include <radload/radload.hpp>
 
 #ifdef RAD_WIN32
 #pragma warning( push )
@@ -56,6 +57,7 @@
 #include <render/RenderFlow/RenderFlow.h>
 #include <sound/soundmanager.h>
 #include <input/inputmanager.h>
+#include <loading/loadingmanager.h>
 
 //******************************************************************************
 //
@@ -465,6 +467,56 @@ const radTime64 MIN_FRAME_MICROSECONDS = 1000000 / MAX_FRAMES_PER_SECOND;
 // rest. Sleep(1) can take up to about 2 ms even at 1 ms timer resolution.
 const radTime64 SLEEP_MARGIN_MICROSECONDS = 2000;
 
+//------------------------------------------------------------------------------
+// Loading while the frame-rate cap waits
+//
+// Loads run on radLoad's loader thread, but the main thread holds the
+// loader's mutex except inside radLoad's SwitchTasks, which the loop reaches
+// once a frame (p3d::loadManager->SwitchTask at the end of the frame). File
+// reads likewise only complete when radFileService runs. Sleeping out the
+// rest of each frame with the mutex held let loading advance only about
+// MAX_FRAMES_PER_SECOND steps a second: boot-up took about 24 s and a level
+// 40 to 55 s, with the main thread asleep almost the whole time. While
+// anything is loading, the wait now keeps servicing the file system and the
+// loader instead, as radLoad's own synchronous loads do, so loads run at the
+// speed of the disk while the game still updates at the capped rate.
+//------------------------------------------------------------------------------
+
+//==============================================================================
+// IsLoadInProgress
+//==============================================================================
+// Description: Whether radLoad or the game's loading manager has work queued
+//              or under way.
+//
+// Parameters:  None.
+//
+// Return:      true while anything is loading.
+//
+//==============================================================================
+static bool IsLoadInProgress()
+{
+    return radLoad->IsLoadPending() || GetLoadingManager()->IsLoading();
+}
+
+//==============================================================================
+// ServiceLoading
+//==============================================================================
+// Description: Lets loading progress: completes finished file reads, gives
+//              the loader thread the mutex for a moment, and delivers a
+//              finished load's callback. These are the same calls the loop
+//              makes once at the end of each frame.
+//
+// Parameters:  None.
+//
+// Return:      None.
+//
+//==============================================================================
+static void ServiceLoading()
+{
+    ::radFileService();
+    p3d::loadManager->SwitchTask();
+}
+
 void Game::Run()
 {
     extern bool g_AllowDebugOutput;
@@ -519,12 +571,17 @@ void Game::Run()
 
         BEGIN_PROFILE( "GameLoop" )
 
-        // Hold the frame rate to MAX_FRAMES_PER_SECOND (see above).
+        // Hold the frame rate to MAX_FRAMES_PER_SECOND (see above), and
+        // spend the wait loading if anything is (see ServiceLoading).
         radTime64 now = radTimeGetMicroseconds64();
         while( now < nextFrameStart )
         {
+            if( IsLoadInProgress() )
+            {
+                ServiceLoading();
+            }
 #ifdef RAD_WIN32
-            if( nextFrameStart - now > SLEEP_MARGIN_MICROSECONDS )
+            else if( nextFrameStart - now > SLEEP_MARGIN_MICROSECONDS )
             {
                 Sleep( 1 );
             }

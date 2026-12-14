@@ -84,6 +84,10 @@ public:
     static void DestroyInstance();
     static CGuiSystem* GetInstance();
 
+    // Whether the singleton exists. The front-end mouse can get a click
+    // before it is created.
+    static bool HasInstance() { return spInstance != NULL; }
+
     void Init();
     void Update( unsigned int elapsedTime );
 

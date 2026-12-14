@@ -700,24 +700,31 @@ void Win32Platform::InitializePlatform()
     HeapMgr()->PushHeap (GMA_PERSISTENT);
 
     //
-    // Rendering is good.
+    // Rendering is good.  This creates the display at the starting
+    // resolution, in the window, which is not shown yet.
     //
     InitializePure3D();
 
     //
-    // Add anything here that needs to be before the drive is opened.
+    // Opening the drive is SLOW...  It is opened before the window is
+    // shown because the display mode is read from the config file on it.
     //
+    InitializeFoundationDrive();
+
+    //
+    // Switch the display to the saved mode before the window is seen, so
+    // the game does not open in a small window and switch at the end of
+    // boot-up.
+    //
+    ApplyStartupDisplayMode();
+
+    //
+    // Show the window on the screen.  Must be done before initializing the
+    // input manager.  (ApplyStartupDisplayMode may have shown it already.)
+    //
+    ShowWindow( mhWnd, SW_SHOW );
+
     DisplaySplashScreen( Error ); // blank screen
-
-    //
-    // Show the window on the screen.  Must be done before initializing the input manager.
-    //
-    ShowWindow( mhWnd, mFullscreen ? SW_SHOWMAXIMIZED : SW_SHOW );
-
-    //
-    // Opening the drive is SLOW...
-    //
-    InitializeFoundationDrive();    
 
     //
     // Initialize the controller.
@@ -1304,18 +1311,148 @@ int Win32Platform::GetNumProperties() const
 // Notes:
 //=============================================================================
 
+//------------------------------------------------------------------------------
+// The display settings of the config file's System section.
+//------------------------------------------------------------------------------
+struct DisplayConfig
+{
+    Win32Platform::Resolution res;
+    bool fullscreen;
+    int antiAliasing;   // samples per pixel, as read (not yet validated)
+    float gamma;        // 0 if the section has no valid gamma
+};
+
+//==============================================================================
+// IsDefaultFullscreen
+//==============================================================================
+// Description: Whether the default display mode (used when there is no
+//              config file) is fullscreen.
+//
+// Parameters:  None.
+//
+// Return:      true for fullscreen.
+//
+//==============================================================================
+static bool IsDefaultFullscreen()
+{
+#ifdef RAD_DEBUG
+    return !CommandLineOptions::Get( CLO_WINDOW_MODE );
+#else
+    return true;
+#endif
+}
+
+//==============================================================================
+// ReadDisplayConfig
+//==============================================================================
+// Description: Reads the properties of the System section into display.
+//              A key missing from the section leaves its field unchanged.
+//
+// Parameters:  config - the config string, positioned after "#System"
+//              display - receives the settings
+//
+// Return:      None.
+//
+//==============================================================================
+static void ReadDisplayConfig( ConfigString& config, DisplayConfig& display )
+{
+    char property[ ConfigString::MaxLength ];
+    char value[ ConfigString::MaxLength ];
+
+    while ( config.ReadProperty( property, value ) )
+    {
+        if( _stricmp( property, "display" ) == 0 )
+        {
+            if( _stricmp( value, "window" ) == 0 )
+            {
+                display.fullscreen = false;
+            }
+            else if( _stricmp( value, "fullscreen" ) == 0 )
+            {
+                display.fullscreen = true;
+            }
+        }
+        else if( _stricmp( property, "resolution" ) == 0 )
+        {
+            // Look the "WxH" string up in the resolution table.  An unknown
+            // string is ignored, as in the original game.
+            for( int i = 0; i < NumResolutionTableEntries; i++ )
+            {
+                if( strcmp( value, ResolutionTable[ i ].configString ) == 0 )
+                {
+                    display.res = ResolutionTable[ i ].res;
+                    break;
+                }
+            }
+        }
+        else if( _stricmp( property, "bpp" ) == 0 )
+        {
+            // Colour depth is no longer a setting: the game always uses
+            // DisplayBPP.  The key is still recognised (and written by
+            // SaveConfig) so existing simpsons.ini files read the same way.
+        }
+        else if( _stricmp( property, "gamma" ) == 0 )
+        {
+            float val = (float) atof( value );
+            if( val > 0 )
+            {
+                display.gamma = val;
+            }
+        }
+        else if( _stricmp( property, "antialiasing" ) == 0 )
+        {
+            // Samples per pixel.  Anything that is not a plain number is
+            // treated as off; SetAntiAliasing turns numbers that are not an
+            // offered level into off too.
+            char* end = NULL;
+            long samples = strtol( value, &end, 10 );
+            if( end != value && *end == '\0' )
+            {
+                display.antiAliasing = static_cast< int >( samples );
+            }
+            else
+            {
+                display.antiAliasing = DefaultAntiAliasing;
+            }
+        }
+    }
+}
+
+//------------------------------------------------------------------------------
+// StartupDisplayConfigReader
+//
+// Reads the System section of the config file into a DisplayConfig, without
+// applying anything, for Win32Platform::ApplyStartupDisplayMode. It reads
+// the same section as Win32Platform's own config handler, but runs before
+// the rest of the game is set up, when only the display can be changed.
+//------------------------------------------------------------------------------
+class StartupDisplayConfigReader : public GameConfigHandler
+{
+public:
+    StartupDisplayConfigReader( const char* configName, DisplayConfig& display ) :
+        mConfigName( configName ),
+        mDisplay( display )
+    {
+    }
+
+    virtual const char* GetConfigName() const { return mConfigName; }
+    virtual int GetNumProperties() const { return NumSystemConfigProperties; }
+    virtual void LoadDefaults() {}
+    virtual void LoadConfig( ConfigString& config ) { ReadDisplayConfig( config, mDisplay ); }
+    virtual void SaveConfig( ConfigString& config ) {}
+
+private:
+    const char* mConfigName;
+    DisplayConfig& mDisplay;
+};
+
 void Win32Platform::LoadDefaults()
 {
     // Anti-aliasing starts off; set it first so the display is initialised
     // with it below.
     SetAntiAliasing( DefaultAntiAliasing );
 
-#ifdef RAD_DEBUG
-    ApplyConfiguredResolution( StartingResolution, !CommandLineOptions::Get( CLO_WINDOW_MODE ) );
-#else
-    ApplyConfiguredResolution( StartingResolution, true );
-#endif
-    
+    ApplyConfiguredResolution( StartingResolution, IsDefaultFullscreen() );
 
     GetRenderFlow()->SetGamma( 1.0f );
 }
@@ -1334,77 +1471,100 @@ void Win32Platform::LoadDefaults()
 
 void Win32Platform::LoadConfig( ConfigString& config )
 {
-    char property[ ConfigString::MaxLength ];
-    char value[ ConfigString::MaxLength ];
-
     // Start from the active settings, so a key missing from the file keeps
     // its current value (as in the original game).  Anti-aliasing is the
     // exception: a file without the key predates it, so it means off.
-    Resolution res = mResolution;
-    bool fullscreen = mFullscreen;
-    int antiAliasing = DefaultAntiAliasing;
+    DisplayConfig display;
+    display.res = mResolution;
+    display.fullscreen = mFullscreen;
+    display.antiAliasing = DefaultAntiAliasing;
+    display.gamma = 0.0f;
 
-    while ( config.ReadProperty( property, value ) )
-    {
-        if( _stricmp( property, "display" ) == 0 )
-        {
-            if( _stricmp( value, "window" ) == 0 )
-            {
-                fullscreen = false;
-            }
-            else if( _stricmp( value, "fullscreen" ) == 0 )
-            {
-                fullscreen = true;
-            }
-        }
-        else if( _stricmp( property, "resolution" ) == 0 )
-        {
-            // Look the "WxH" string up in the resolution table.  An unknown
-            // string is ignored, as in the original game.
-            for( int i = 0; i < NumResolutionTableEntries; i++ )
-            {
-                if( strcmp( value, ResolutionTable[ i ].configString ) == 0 )
-                {
-                    res = ResolutionTable[ i ].res;
-                    break;
-                }
-            }
-        }
-        else if( _stricmp( property, "bpp" ) == 0 )
-        {
-            // Colour depth is no longer a setting: the game always uses
-            // DisplayBPP.  The key is still recognised (and written by
-            // SaveConfig) so existing simpsons.ini files read the same way.
-        }
-        else if( _stricmp( property, "gamma" ) == 0 )
-        {
-            float val = (float) atof( value );
-            if( val > 0 )
-            {
-                GetRenderFlow()->SetGamma( val );
-            }
-        }
-        else if( _stricmp( property, "antialiasing" ) == 0 )
-        {
-            // Samples per pixel.  Anything that is not a plain number is
-            // treated as off; SetAntiAliasing below turns numbers that are
-            // not an offered level into off too.
-            char* end = NULL;
-            long samples = strtol( value, &end, 10 );
-            if( end != value && *end == '\0' )
-            {
-                antiAliasing = static_cast< int >( samples );
-            }
-            else
-            {
-                antiAliasing = DefaultAntiAliasing;
-            }
-        }
-    }
+    ReadDisplayConfig( config, display );
 
     // apply the new settings.
-    SetAntiAliasing( antiAliasing );
-    ApplyConfiguredResolution( res, fullscreen );
+    if( display.gamma > 0.0f )
+    {
+        GetRenderFlow()->SetGamma( display.gamma );
+    }
+    SetAntiAliasing( display.antiAliasing );
+    ApplyConfiguredResolution( display.res, display.fullscreen );
+}
+
+//=============================================================================
+// Win32Platform::ApplyStartupDisplayMode
+//=============================================================================
+// Description: Puts the display in the mode saved in the config file, or the
+//              default mode if the file has none, as the game starts.
+//
+//              The config file is otherwise only loaded at the end of
+//              boot-up, so the game used to sit in a small window at the
+//              starting resolution through boot-up and then re-initialise
+//              the display. Now the mode is set here, and boot-up's
+//              LoadConfig / LoadDefaults find it already running (see
+//              ApplyConfiguredResolution). Gamma is still applied by
+//              boot-up, once the render flow exists.
+//
+// Parameters:  n/a
+//
+// Returns:     n/a
+//
+// Notes:       Needs the context, and the window must already be shown: the
+//              renderer keeps the window's style from when it goes
+//              fullscreen, so a window that went fullscreen hidden would be
+//              hidden again by the next display change.
+//=============================================================================
+
+void Win32Platform::ApplyStartupDisplayMode()
+{
+    // Without a saved mode, use the mode boot-up's LoadDefaults applies when
+    // there is no config file.
+    DisplayConfig display;
+    display.res = StartingResolution;
+    display.fullscreen = IsDefaultFullscreen();
+    display.antiAliasing = DefaultAntiAliasing;
+    display.gamma = 0.0f;
+
+    // The saved section starts from the active settings, as in LoadConfig.
+    DisplayConfig saved;
+    saved.res = mResolution;
+    saved.fullscreen = mFullscreen;
+    saved.antiAliasing = DefaultAntiAliasing;
+    saved.gamma = 0.0f;
+
+    StartupDisplayConfigReader reader( GetConfigName(), saved );
+    if( GetGameConfigManager()->LoadConfigSection( &reader ) )
+    {
+        display = saved;
+    }
+
+    // The window must be shown before it goes fullscreen (see Notes). Lay
+    // its client area over the whole monitor first, with the caption and
+    // frame just off the screen, so what shows while the display switches
+    // is black rather than a window at the starting size.
+    if( display.fullscreen && !IsWindowVisible( mhWnd ) )
+    {
+        HMONITOR monitor = MonitorFromWindow( mhWnd, MONITOR_DEFAULTTOPRIMARY );
+        MONITORINFO monitorInfo;
+        monitorInfo.cbSize = sizeof( monitorInfo );
+        if( GetMonitorInfo( monitor, &monitorInfo ) )
+        {
+            RECT windowRect = monitorInfo.rcMonitor;
+            AdjustWindowRectEx( &windowRect, WndStyle, FALSE, WndExStyle );
+            SetWindowPos( mhWnd,
+                          NULL,
+                          windowRect.left,
+                          windowRect.top,
+                          windowRect.right - windowRect.left,
+                          windowRect.bottom - windowRect.top,
+                          SWP_NOZORDER | SWP_NOACTIVATE );
+        }
+
+        ShowWindow( mhWnd, SW_SHOW );
+    }
+
+    SetAntiAliasing( display.antiAliasing );
+    ApplyConfiguredResolution( display.res, display.fullscreen );
 }
 
 //=============================================================================
@@ -1430,6 +1590,19 @@ void Win32Platform::LoadConfig( ConfigString& config )
 
 void Win32Platform::ApplyConfiguredResolution( Resolution res, bool fullscreen )
 {
+    // 0. Nothing to do if the display already runs this mode with this
+    //    anti-aliasing setting.  This is the usual case at the end of
+    //    boot-up: ApplyStartupDisplayMode set the display up from the same
+    //    config file, and re-initialising it again would only blank the
+    //    screen while the mode was set a second time.
+    if( mpContext != NULL &&
+        res == mResolution &&
+        fullscreen == mFullscreen &&
+        mAntiAliasing == mContextAntiAliasing )
+    {
+        return;
+    }
+
     // 1. The mode asked for.
     if( SetResolution( res, DisplayBPP, fullscreen ) )
     {
@@ -1512,7 +1685,8 @@ Win32Platform::Win32Platform( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPST
     mpContext( NULL ),
     mResolution( StartingResolution ),
     mbpp( StartingBPP ),
-    mAntiAliasing( DefaultAntiAliasing )
+    mAntiAliasing( DefaultAntiAliasing ),
+    mContextAntiAliasing( DefaultAntiAliasing )
 {
     mhInstance = hInstance;
     mFullscreen = false;
@@ -1923,6 +2097,7 @@ void Win32Platform::InitializeContext()
     // uses fewer samples (or none) if the card cannot do this many.
     //
     init.nSamples = mAntiAliasing;
+    mContextAntiAliasing = mAntiAliasing;
 
     init.lockToVsync = false;
 
@@ -2464,7 +2639,30 @@ static const char* GetMessageName( UINT message )
 }
 #endif
 
-void Win32Platform::TrackMouseTimerProc( HWND hWnd, UINT uMsg, UINT idEvent, DWORD dwTime ) 
+//=============================================================================
+// GetFrontEndMouse
+//=============================================================================
+// Description: The front-end mouse, if the input manager exists. The window
+//              is created, and can get mouse messages, before the game's
+//              singletons are created, and keeps getting them after they
+//              are destroyed at shutdown.
+//
+// Parameters:  None.
+//
+// Returns:     The front-end mouse, or NULL.
+//
+//=============================================================================
+static FEMouse* GetFrontEndMouse()
+{
+    if( !InputManager::HasInstance() )
+    {
+        return NULL;
+    }
+
+    return GetInputManager()->GetFEMouse();
+}
+
+void Win32Platform::TrackMouseTimerProc( HWND hWnd, UINT uMsg, UINT idEvent, DWORD dwTime )
 {
     RECT clientRect;
     POINT point;
@@ -2481,9 +2679,9 @@ void Win32Platform::TrackMouseTimerProc( HWND hWnd, UINT uMsg, UINT idEvent, DWO
 
         PostMessage( hWnd, WM_MOUSELEAVE, 0, 0 );
     }
-    else
+    else if( FEMouse* pFEMouse = GetFrontEndMouse() )
     {
-        GetInputManager()->GetFEMouse()->getCursor()->SetVisible( true );
+        pFEMouse->getCursor()->SetVisible( true );
     }
 }
 
@@ -2521,7 +2719,7 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
     {
     case WM_ACTIVATEAPP:
         {
-            InputManager* pInputManager = GetInputManager();
+            InputManager* pInputManager = InputManager::HasInstance() ? GetInputManager() : NULL;
 
             if( spInstance != NULL && spInstance->mpContext != NULL )
             {
@@ -2546,9 +2744,9 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
                     }
                 }
 
-                if( GetInputManager() != NULL )
+                if( FEMouse* pFEMouse = GetFrontEndMouse() )
                 {
-                    GetInputManager()->GetFEMouse()->SetInGameOverride( !wParam );
+                    pFEMouse->SetInGameOverride( !wParam );
                 }
             }
 
@@ -2585,7 +2783,10 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
         break;   
     case WM_MOUSELEAVE:
         bMouseInWindow = false;
-        GetInputManager()->GetFEMouse()->getCursor()->SetVisible( false );
+        if( FEMouse* pFEMouse = GetFrontEndMouse() )
+        {
+            pFEMouse->getCursor()->SetVisible( false );
+        }
         break;
 
     case WM_NCMOUSEMOVE: 
@@ -2599,7 +2800,10 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
             RECT clientRect;
             GetClientRect( hwnd, &clientRect );
 
-            GetInputManager()->GetFEMouse()->Move( pPoint.x, pPoint.y, clientRect.right, clientRect.bottom );
+            if( FEMouse* pFEMouse = GetFrontEndMouse() )
+            {
+                pFEMouse->Move( pPoint.x, pPoint.y, clientRect.right, clientRect.bottom );
+            }
 
             ShowTheCursor( true );
             break;
@@ -2612,8 +2816,8 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
 
             // For some reason beyond my comprehension WM_MOUSEMOVE seems to be getting called regardless if the
             // mouse moved or not. So let the FEMouse determine if we moved.
-            FEMouse* pFEMouse = GetInputManager()->GetFEMouse();
-            if( pFEMouse->DidWeMove( pPoint.x, pPoint.y ) )
+            FEMouse* pFEMouse = GetFrontEndMouse();
+            if( pFEMouse != NULL && pFEMouse->DidWeMove( pPoint.x, pPoint.y ) )
             {
                 RECT clientRect;
                 GetClientRect( hwnd, &clientRect );
@@ -2639,13 +2843,19 @@ LRESULT Win32Platform::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
 
     case WM_LBUTTONDOWN:
         {
-            GetInputManager()->GetFEMouse()->ButtonDown( BUTTON_LEFT );
+            if( FEMouse* pFEMouse = GetFrontEndMouse() )
+            {
+                pFEMouse->ButtonDown( BUTTON_LEFT );
+            }
     //        rDebugPrintf("LEFT MOUSE BUTTON PRESSED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! \n");
             break;
         }
     case WM_LBUTTONUP:
         {
-            GetInputManager()->GetFEMouse()->ButtonUp( BUTTON_LEFT );
+            if( FEMouse* pFEMouse = GetFrontEndMouse() )
+            {
+                pFEMouse->ButtonUp( BUTTON_LEFT );
+            }
             break;
         }
     case WM_SYSCOMMAND:

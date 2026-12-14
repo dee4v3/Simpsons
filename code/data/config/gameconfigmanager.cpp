@@ -94,38 +94,19 @@ void GameConfigManager::RegisterConfig( GameConfigHandler* config )
 
 bool GameConfigManager::LoadConfigFile()
 {
-    // Open the config file for reading.
-    IRadFile* radFile = NULL; 
-    radFileOpenSync( &radFile,
-                     ConfigFilename,
-                     false,
-                     OpenExisting );
-    rAssert( radFile );
+    // Make sure we're not swamped with illegally huge files.
+    return ReadConfigFile( NULL, 2 * mConfigSize );
+}
 
-    bool success = false;
+bool GameConfigManager::LoadConfigSection( GameConfigHandler* handler )
+{
+    rAssert( handler != NULL );
 
-    // If opened, read the config file.
-    if( radFile->IsOpen() && radFile->GetSize() > 0 )
-    {
-        unsigned size = radFile->GetSize();
+    // The handlers that size the full load may not be registered yet, so
+    // use a fixed limit; a full config file is a few kilobytes.
+    const int MaxSectionReadSize = 64 * 1024;
 
-        // Make sure we're not swamped with illegally huge files.
-        if( (int) size > 2 * mConfigSize )
-        {
-            size = 2 * mConfigSize;
-        }
-
-        ConfigString config( ConfigString::Read, size );
-
-        radFile->ReadSync( config.GetBuffer(), size );
-
-        LoadFromConfig( config );
-
-        success = true;
-    }
-
-    radFile->Release();
-    return success;
+    return ReadConfigFile( handler, MaxSectionReadSize );
 }
 
 bool GameConfigManager::SaveConfigFile()
@@ -163,6 +144,74 @@ bool GameConfigManager::SaveConfigFile()
 //===========================================================================
 // Private Member Functions
 //===========================================================================
+
+bool GameConfigManager::ReadConfigFile( GameConfigHandler* onlyHandler, int maxSize )
+{
+    // Open the config file for reading.
+    IRadFile* radFile = NULL;
+    radFileOpenSync( &radFile,
+                     ConfigFilename,
+                     false,
+                     OpenExisting );
+    rAssert( radFile );
+
+    bool success = false;
+
+    // If opened, read the config file.
+    if( radFile->IsOpen() && radFile->GetSize() > 0 )
+    {
+        unsigned size = radFile->GetSize();
+
+        if( (int) size > maxSize )
+        {
+            size = maxSize;
+        }
+
+        ConfigString config( ConfigString::Read, size );
+
+        radFile->ReadSync( config.GetBuffer(), size );
+
+        if( onlyHandler == NULL )
+        {
+            LoadFromConfig( config );
+            success = true;
+        }
+        else
+        {
+            success = LoadSectionFromConfig( config, onlyHandler );
+        }
+    }
+
+    radFile->Release();
+    return success;
+}
+
+bool GameConfigManager::LoadSectionFromConfig( ConfigString& config, GameConfigHandler* handler )
+{
+    rAssert( config.GetMode() == ConfigString::Read );
+
+    char section[ ConfigString::MaxLength ];
+
+    for( ;; )
+    {
+        // When ReadSection meets the properties of a section nobody read, it
+        // skips them and reads the next section's name, but returns false.
+        // So check the name instead: it stays empty at the end of the file.
+        section[ 0 ] = '\0';
+        config.ReadSection( section );
+
+        if( section[ 0 ] == '\0' )
+        {
+            return false;
+        }
+
+        if( strcmp( section, handler->GetConfigName() ) == 0 )
+        {
+            handler->LoadConfig( config );
+            return true;
+        }
+    }
+}
 
 void GameConfigManager::LoadFromConfig( ConfigString& config )
 {

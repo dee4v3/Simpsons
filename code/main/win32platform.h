@@ -199,6 +199,10 @@ private:
     // falling back to a working mode if the monitor refuses it.
     void ApplyConfiguredResolution( Resolution res, bool fullscreen );
 
+    // Puts the display in the mode saved in the config file (or the default
+    // mode) at start-up, instead of waiting for boot-up to load the file.
+    void ApplyStartupDisplayMode();
+
     // Window placement.  The work area is cached while the desktop is shown
     // at its own resolution, because exclusive fullscreen changes the
     // monitor's mode (and so its work area) until the game leaves it.
@@ -237,6 +241,10 @@ private:
 
     // Anti-aliasing samples per pixel passed to the renderer (0 = off).
     int mAntiAliasing;
+
+    // The anti-aliasing setting the display was last initialised with
+    // (mAntiAliasing can be changed ahead of the next initialisation).
+    int mContextAntiAliasing;
 
     // Work area (desktop minus taskbar) of the monitor the game window is
     // on, as last seen while the game was windowed.  Windows are centred in
