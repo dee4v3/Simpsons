@@ -215,6 +215,12 @@ void BipedCharacterMappable::GetDirection( rmt::Vector& outDirection ) const
         float left = GetValue( CharacterController::MouseLookLeft );
         outDirection.x = ( right > left ) ? right : -left;
 
+        // The original never set y on this path, so the caller's
+        // uninitialised vector kept whatever was on the stack. The new
+        // compiler's layout puts a traffic car's height there, which made
+        // the character run on after every key was released.
+        outDirection.y = 0.0f;
+
         float dirPad = GetValue( CharacterController::DPadUp ) - GetValue( CharacterController::DPadDown );
         float dirAnalog = GetValue( CharacterController::LeftStickY );
 

@@ -1641,26 +1641,26 @@ void HeapManager::DumpArtStats ()
     const float HS_SPECIAL = 10.0f;
     #endif
 
-#elif defined (RAD_WIN32) // these have not been optimized yet.
+#elif defined (RAD_WIN32) // Expanded heaps for modern PC full-level zone loading and HD assets
     #ifdef RAD_RELEASE
     const float HS_DEFAULT = 0.1f;  // For only very core FTech stuff
     #else
     const float HS_DEFAULT = 0.4f;   // For that plus debug comm stuff, etc
     #endif
-    const float HS_TEMP = 1.0f;
-    const float HS_PERSISTENT = 1.65f;
+    const float HS_TEMP = 8.0f;
+    const float HS_PERSISTENT = 4.0f;
     const float HS_MUSIC = 0.2f;
     const float HS_AUDIO_PERSISTENT = 2.7f;
-    const float HS_LEVEL = 20.01f;    // 0.01 for sub-heap creation overhead
+    const float HS_LEVEL = 160.01f;   // 0.01 for sub-heap creation overhead
     //FE Only
     const float HS_LEVEL_MOVIE = 3.94f; // TC: added extra 2.0 MB until memory leak
     //     in radMovie Bink player is fixed
     const float HS_LEVEL_AUDIO_FE = 0.05f;
-    const float HS_LEVEL_FE = 5.0f;
+    const float HS_LEVEL_FE = 16.0f;
     //In-game Only
-    const float HS_LEVEL_ZONE = 8.0f;
+    const float HS_LEVEL_ZONE = 128.0f;
     //const float HS_LEVEL_OTHER = 5.0f;
-    const float HS_LEVEL_HUD = 2.5f;
+    const float HS_LEVEL_HUD = 4.0f;
     //const float HS_LEVEL_MISSION = 2.8f;
     const float HS_LEVEL_AUDIO_INGAME = 0.05f;
     //Mnigame Only

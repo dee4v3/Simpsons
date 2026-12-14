@@ -9,6 +9,8 @@
 #ifndef  MOUSECURSOR_H
 #define  MOUSECURSOR_H
 
+class tDrawable;
+
 class MouseCursor
 {
 public:

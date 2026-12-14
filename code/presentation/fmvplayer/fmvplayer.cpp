@@ -246,7 +246,14 @@ void FMVPlayer::Stop()
 { 
 	// Force a clear screen.
 	FadeScreen(0.0f);
-    p3d::context->SwapBuffers();
+    // Do not call SwapBuffers() while inside BeginFrame()/EndFrame(): DX9
+    // rejects Present() inside BeginScene()/EndScene() with D3DERR_INVALIDCALL.
+    // When Stop() is called from DoRender(), EndFrame(false) and the next
+    // frame's SwapBuffers() will present the black frame cleanly.
+    if( !p3d::context->InFrame() )
+    {
+        p3d::context->SwapBuffers();
+    }
 	p3d::display->SetForceVSync(false);
     if( this->IsPlaying() && m_refIRadMoviePlayer != NULL )
     {
@@ -401,7 +408,7 @@ void FMVPlayer::DoRender()
 	{
 		Stop();
 	}
-    if( (state == IRadMoviePlayer2::NoData) || ( m_refIRadMoviePlayer == NULL) )
+    else if( (state == IRadMoviePlayer2::NoData) || ( m_refIRadMoviePlayer == NULL) )
     {
         Stop();
     }

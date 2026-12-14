@@ -49,7 +49,7 @@ SoundLoader* SimpsonsSoundPlayer::s_soundLoader = NULL;
 // Limits on the number of players that can be playing clips/streams at once.
 // Numbers are arbitrary and subject to experimentation
 //
-static const unsigned int s_maxActiveClipPlayersAllowed = 25;
+static const unsigned int s_maxActiveClipPlayersAllowed = 60;
 static const unsigned int s_maxActiveStreamPlayersAllowed = 8;
 
 //******************************************************************************

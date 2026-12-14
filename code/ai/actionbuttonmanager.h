@@ -42,7 +42,7 @@ class tEntityStore;
 class ActionButtonManager : public LoadingManager::ProcessRequestsCallback, public EventListener
 {
 public:
-    enum { MAX_ACTIONS = 128 };
+    enum { MAX_ACTIONS = 512 };
 
     ActionButtonManager();
     ~ActionButtonManager();

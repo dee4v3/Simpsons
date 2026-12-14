@@ -112,6 +112,8 @@ public:
     void AddVertexProgram( const char* name );
     d3dPrimStream* GetStream(void) {return stream;}
 
+    void SyncAfterReset(void);
+
     // DX9 rejects draw calls outside BeginScene/EndScene (D3DERR_INVALIDCALL);
     // DX8 accepted them. The game draws outside BeginFrame/EndFrame in places
     // (FMVPlayer::FadeScreen before and between movies), so such a draw gets a
@@ -122,6 +124,7 @@ public:
         {
             return false;
         }
+        SyncAfterReset();
         d3d->BeginScene();
         return true;
     }

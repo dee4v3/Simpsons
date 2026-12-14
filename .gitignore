@@ -3,7 +3,7 @@
 ################################################################################
 
 /.vscode
-/.vscode
+
 # Game build folder: track only the solution, project and resource files
 /build/*
 !/build/win32/
@@ -18,11 +18,62 @@
 /exportart
 /exportartlibrary
 
-# Library output of Release|Win32 builds: the intermediate folders and the
-# libraries they produce (other configurations' prebuilt libraries stay tracked)
+# Visual Studio IDE, IntelliSense, and user-specific files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.ncb
+*.aps
+*.opt
+*.plg
+ipch/
+UpgradeLog*.XML
+_UpgradeReport_Files/
+
+# Visual Studio compiler/linker intermediate build outputs
+*.obj
+*.sbr
+*.bsc
+*.pdb
+*.idb
+*.ilk
+*.pch
+*.res
+*.tlog/
+*.tlog
+*.lastbuildstate
+*.recipe
+*.FileListAbsolute.txt
+*.Build.CppClean.log
+BuildLog.htm
+
+# Library build output folders (Win32 Debug, Release, and Tune)
+# (Other platforms' prebuilt libraries and third-party SDK .libs stay tracked)
+/libs/*/build/win32/[Dd]ebug/
 /libs/*/build/win32/[Rr]elease/
+/libs/*/build/win32/[Tt]une/
+/libs/pure3d/build/win32/obj/*/[Dd]ebug/
 /libs/pure3d/build/win32/obj/*/[Rr]elease/
+/libs/pure3d/build/win32/obj/*/[Tt]une/
+/libs/radmath/build/win32/obj/[Dd]ebug/
 /libs/radmath/build/win32/obj/[Rr]elease/
-/libs/*/lib/*wr.lib
-/libs/pure3d/build/lib/*wr.lib
-/libs/pure3d/build/lib/*wr.pdb
+/libs/radmath/build/win32/obj/[Tt]une/
+/libs/pure3d/lib/freetype/objs/*
+!/libs/pure3d/lib/freetype/objs/README
+/libs/pure3d/toollib/[Dd]ebug/
+/libs/pure3d/toollib/[Rr]elease/
+/libs/pure3d/toollib/toollib_extras___Win32_*/
+/libs/pure3d/tools/commandline/*/[Dd]ebug/
+/libs/pure3d/tools/commandline/*/[Rr]elease/
+/libs/pure3d/tools/gui-win32/*/[Dd]ebug/
+/libs/pure3d/tools/gui-win32/*/[Rr]elease/
+/libs/*/lib/*w[drt].lib
+/libs/pure3d/build/lib/*w[drt].lib
+/libs/pure3d/build/lib/*w[drt].pdb
+/libs/pure3d/toollib/lib/toollib*.lib

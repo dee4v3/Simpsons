@@ -7,11 +7,11 @@
 
 d3dState::Filter d3dState::filterTable[5] =
 {
-    { D3DTEXF_POINT,  D3DTEXF_POINT,  D3DTEXF_NONE },  // PDDI_TEXF_NONE
-    { D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_NONE },  // PDDI_TEXF_BILINEAR
-    { D3DTEXF_POINT,  D3DTEXF_POINT,  D3DTEXF_POINT }, // PDDI_TEXF_MIPMAP
-    { D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_POINT }, // PDDI_TEXF_MIPMAP_BILINEAR
-    { D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_LINEAR } // PDDI_TEXF_MIPMAP_TRILINEAR
+    { D3DTEXF_POINT,       D3DTEXF_POINT,  D3DTEXF_NONE   }, // PDDI_TEXF_NONE
+    { D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR, D3DTEXF_LINEAR }, // PDDI_TEXF_BILINEAR (upgraded to 16x AF + trilinear)
+    { D3DTEXF_POINT,       D3DTEXF_POINT,  D3DTEXF_POINT  }, // PDDI_TEXF_MIPMAP
+    { D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR, D3DTEXF_LINEAR }, // PDDI_TEXF_MIPMAP_BILINEAR (upgraded to 16x AF + trilinear)
+    { D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR, D3DTEXF_LINEAR }  // PDDI_TEXF_MIPMAP_TRILINEAR (upgraded to 16x AF + trilinear)
 };
 
 d3dState::Blend d3dState::alphaBlendTable[8] =
@@ -70,6 +70,16 @@ d3dState::d3dState(d3dContext* c, LPDIRECT3DDEVICE9 device)
     context = c;
 
     d3d = device;
+
+    maxAnisotropy = 1;
+    D3DCAPS9 caps;
+    if(d3d && SUCCEEDED(d3d->GetDeviceCaps(&caps)))
+    {
+        if(caps.MaxAnisotropy >= 16)
+            maxAnisotropy = 16;
+        else if(caps.MaxAnisotropy > 1)
+            maxAnisotropy = caps.MaxAnisotropy;
+    }
 
     SetDefault();
 }
@@ -141,6 +151,7 @@ void d3dState::LoadAll(void)
         d3d->SetSamplerState(i, D3DSAMP_MINFILTER, filterTable[filter[i]].minFilter);
         d3d->SetSamplerState(i, D3DSAMP_MAGFILTER, filterTable[filter[i]].magFilter);
         d3d->SetSamplerState(i, D3DSAMP_MIPFILTER, filterTable[filter[i]].mipFilter);
+        d3d->SetSamplerState(i, D3DSAMP_MAXANISOTROPY, (filterTable[filter[i]].minFilter == D3DTEXF_ANISOTROPIC) ? maxAnisotropy : 1);
         d3d->SetSamplerState(i, D3DSAMP_ADDRESSU, uvTable[uvMode[i]]);
         d3d->SetSamplerState(i, D3DSAMP_ADDRESSV, uvTable[uvMode[i]]);
         d3d->SetSamplerState(i, D3DSAMP_ADDRESSW, uvTable[uvMode[i]]);

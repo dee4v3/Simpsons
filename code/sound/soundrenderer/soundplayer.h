@@ -361,6 +361,14 @@ inline void daSoundClipStreamPlayer::CalculateCurrentPitch( void )
     float oldPitch = m_CurrentPitch;
     
     float newPitch = m_VaryingPitch * m_Pitch;
+    if ( !_finite( newPitch ) || newPitch <= 0.0f )
+    {
+        newPitch = 1.0f;
+    }
+    if ( !_finite( oldPitch ) || oldPitch <= 0.0f )
+    {
+        oldPitch = newPitch;
+    }
     
     if ( m_State == State_Playing || m_State == State_Stopping )
     {        
@@ -370,7 +378,7 @@ inline void daSoundClipStreamPlayer::CalculateCurrentPitch( void )
             
             if(  dif > radSoundPitchChangeThreshold )
             {
-                newPitch = oldPitch + radSoundVolumeChangeThreshold;
+                newPitch = oldPitch + radSoundPitchChangeThreshold;
             }
         }
         else
@@ -379,7 +387,7 @@ inline void daSoundClipStreamPlayer::CalculateCurrentPitch( void )
             
             if(  dif > radSoundPitchChangeThreshold )
             {
-                newPitch = oldPitch - radSoundVolumeChangeThreshold;
+                newPitch = oldPitch - radSoundPitchChangeThreshold;
             }
         }
     }
@@ -391,11 +399,11 @@ inline void daSoundClipStreamPlayer::CalculateCurrentPitch( void )
 
 inline void daSoundClipStreamPlayer::SetPitch( float pitch )
 {
-    if ( pitch <= 0.0f )
+    if ( !_finite( pitch ) || pitch <= 0.0f )
     {
         rDebugPrintf( "AUDIO: Error, pitch set to: [%f]\n", pitch );
                 
-        pitch = 0.0f;
+        pitch = 0.05f;
     }
     
     // radSoundVerifyAnalogPitch( pitch );     

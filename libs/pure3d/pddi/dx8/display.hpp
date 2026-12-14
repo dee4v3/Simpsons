@@ -62,7 +62,23 @@ public:
 
     void SetGamma(float r, float g, float b);
     void GetGamma(float* r, float* g, float* b);
-    HRESULT Reset() { return d3dDevice->Reset(&d3dpp); };
+    HRESULT Reset() { ReleaseParkedDepthSurface(); return d3dDevice->Reset(&d3dpp); };
+
+    // Multisample anti-aliasing actually in effect on the back buffer: 0 when
+    // off, otherwise the number of samples (2, 4, 8 or 16). It can be lower
+    // than pddiDisplayInit::nSamples asked for, when the hardware cannot
+    // multisample the chosen colour and depth formats at that count.
+    int GetMultiSampleCount(void) { return multiSampleCount; }
+
+    // Rendering into a texture while multisampling is on (see
+    // d3dContext::SetRenderTarget): the multisampled auto depth buffer cannot
+    // be bound with a texture target, so the display holds it (one reference)
+    // until the back buffer is the target again. Park takes over the caller's
+    // reference; Unpark hands it back (NULL when nothing is parked). Every
+    // device Reset releases a parked surface first, because Reset fails while
+    // the application holds the auto depth buffer, and Reset binds it again.
+    void ParkAutoDepthSurface(LPDIRECT3DSURFACE9 depth);
+    LPDIRECT3DSURFACE9 UnparkAutoDepthSurface(void);
 
 protected:
     LPDIRECT3D9       d3d;
@@ -111,8 +127,19 @@ protected:
     bool lockToVsync;
     bool asyncSwap;
 
+    // Samples per pixel in effect (0 = no multisampling); see GetMultiSampleCount.
+    int multiSampleCount;
+
+    // The auto depth buffer while a render-target texture is bound with
+    // multisampling on, or NULL; see ParkAutoDepthSurface.
+    LPDIRECT3DSURFACE9 parkedDepthSurface;
+
     void Activate(bool);
     void HandleKeys(DWORD wParam, LONG lParam);
+
+    void ReleaseParkedDepthSurface(void);
+    bool CanMultiSample(D3DFORMAT format, bool windowed, int samples);
+    UINT HighestRefreshRate(int width, int height, D3DFORMAT displayFormat);
 };
 
 #endif //_DISPLAY_HPP

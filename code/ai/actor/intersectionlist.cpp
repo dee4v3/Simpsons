@@ -436,6 +436,125 @@ IntersectionList::TestIntersection( const rmt::Vector& sourceOfRay, const rmt::V
     return foundIntersection;
 }
 
+bool
+IntersectionList::TestCameraRay( const rmt::Vector& sourceOfRay, const rmt::Vector& endOfRay, rmt::Vector* intersection, float rayThickness )
+{
+    rmt::Vector sray;
+    sray.Sub( endOfRay, sourceOfRay );
+    rmt::Vector ray = sray;
+    float rayLen = ray.NormalizeSafe();
+    if ( rayLen <= 0.001f )
+    {
+        return false;
+    }
+
+    float closestDistance = FLT_MAX;
+    bool foundIntersection = false;
+
+    const float savedRayThickness = sim::RayIntersectionInfo::sRayThickness;
+    sim::RayIntersectionInfo info;
+    info.SetMethod( sim::RayIntersectionVolume );
+    info.sRayThickness = rayThickness;
+
+    const float START_EPSILON = 0.001f;
+    const float RETEST_OFFSET = 0.15f;
+
+    // Helper lambda-free loop over static and animated-physics collision objects.
+    // Using a thin ray (default 0.05m instead of 1.0m) avoids inflating nearby
+    // objects in front of the player (like the Duff truck or walls) so they
+    // never report a bogus distance-0 hit behind the player.
+    for ( int listIdx = 0; listIdx < 2; ++listIdx )
+    {
+        const unsigned int count = ( listIdx == 0 )
+            ? m_StaticCollisionList.size()
+            : m_AnimPhysCollisionList.size();
+
+        for ( unsigned int i = 0; i < count; ++i )
+        {
+            sim::CollisionObject* colObj = ( listIdx == 0 )
+                ? m_StaticCollisionList[i]
+                : m_AnimPhysCollisionList[i];
+            sim::CollisionVolume* vol = colObj ? colObj->GetCollisionVolume() : NULL;
+            if ( !vol )
+            {
+                continue;
+            }
+
+            info.sRayThickness = rayThickness;
+            info.mCollisionVolume = vol;
+            if ( sim::RayIntersectVolume( sourceOfRay, ray, sray, rayLen, info ) )
+            {
+                float hitDist = info.mDistFromSource;
+                if ( hitDist <= START_EPSILON )
+                {
+                    // Ray started inside the inflated volume (typically an object
+                    // flush in front of the player while casting away from it).
+                    // Re-test with a zero-thickness ray starting slightly behind the origin.
+                    if ( rayLen > RETEST_OFFSET )
+                    {
+                        rmt::Vector subSource = sourceOfRay + ray * RETEST_OFFSET;
+                        float subLen = rayLen - RETEST_OFFSET;
+                        rmt::Vector subSray = ray * subLen;
+                        sim::RayIntersectionInfo subInfo;
+                        subInfo.SetMethod( sim::RayIntersectionVolume );
+                        subInfo.sRayThickness = 0.0f;
+                        subInfo.mCollisionVolume = vol;
+                        if ( sim::RayIntersectVolume( subSource, ray, subSray, subLen, subInfo ) &&
+                             subInfo.mDistFromSource > START_EPSILON )
+                        {
+                            hitDist = RETEST_OFFSET + subInfo.mDistFromSource;
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                }
+
+                if ( hitDist < closestDistance )
+                {
+                    closestDistance = hitDist;
+                    foundIntersection = true;
+                }
+            }
+        }
+    }
+
+    sim::RayIntersectionInfo::sRayThickness = savedRayThickness;
+
+    // Test fence pieces (2D XZ segment intersection)
+    LineSegment2D rayLineSeg;
+    rayLineSeg.p1.x = sourceOfRay.x;
+    rayLineSeg.p1.y = sourceOfRay.z;
+    rayLineSeg.p2.x = endOfRay.x;
+    rayLineSeg.p2.y = endOfRay.z;
+
+    for ( unsigned int i = 0; i < m_FenceList.size(); ++i )
+    {
+        float t;
+        if ( LineSegmentIntersection( rayLineSeg, m_FenceList[i], &t ) )
+        {
+            float dist = t * rayLen;
+            if ( dist > START_EPSILON && dist < closestDistance )
+            {
+                closestDistance = dist;
+                foundIntersection = true;
+            }
+        }
+    }
+
+    if ( foundIntersection && intersection )
+    {
+        *intersection = sourceOfRay + ray * closestDistance;
+    }
+
+    return foundIntersection;
+}
+
 
 bool 
 IntersectionList::LineOfSight( const rmt::Vector& sourceOfRay, const rmt::Vector& endOfRay, float rayWidth, bool staticsOnly )

@@ -9,6 +9,9 @@
 
 Mouse::Mouse()
 : RealController(MOUSE),
+  m_absPositionZ(0.0f),
+  m_accumDeltaX(0.0f),
+  m_accumDeltaY(0.0f),
   m_fSensitivityX(10.0f),
   m_fSensitivityY(10.0f)
 {
@@ -83,47 +86,77 @@ float Mouse::CalculateMouseAxis( int mouseAxis, float value )
 {
     const float MAX_THRESH = 1.0f;
     const float MIN_THRESH = -1.0f;
-
-    if( value == 0.0f )
-    {
-        return 0.0f;
-    }
+    const float MAX_RAW_PACKET_DELTA = 500.0f;
 
     switch( mouseAxis ) 
     {
     case DIMOFS_X:
         {
-            //take the delta
-            m_relPosition.x = (value - m_absPosition.x) / m_fSensitivityX;
-
-            //re-center the cursor pos.
+            // Take the raw delta from DirectInput's running cumulative value
+            // and accumulate it across all packets received this frame.
+            float rawDelta = value - m_absPosition.x;
             m_absPosition.x = value;
 
+            if( rawDelta > MAX_RAW_PACKET_DELTA ) rawDelta = MAX_RAW_PACKET_DELTA;
+            else if( rawDelta < -MAX_RAW_PACKET_DELTA ) rawDelta = -MAX_RAW_PACKET_DELTA;
+
+            m_accumDeltaX += rawDelta;
+
+            m_relPosition.x = rawDelta / m_fSensitivityX;
             if( m_relPosition.x > MAX_THRESH ) m_relPosition.x = MAX_THRESH;
             else if( m_relPosition.x < MIN_THRESH ) m_relPosition.x = MIN_THRESH;
 
             return m_relPosition.x;
         }
-    	break;
+        break;
     case DIMOFS_Y:
-    case DIMOFS_Z:
         {
-            //take the delta
-            m_relPosition.y = (value - m_absPosition.y) / m_fSensitivityY;
-
-            //re-center the cursor pos.
+            float rawDelta = value - m_absPosition.y;
             m_absPosition.y = value;
 
+            if( rawDelta > MAX_RAW_PACKET_DELTA ) rawDelta = MAX_RAW_PACKET_DELTA;
+            else if( rawDelta < -MAX_RAW_PACKET_DELTA ) rawDelta = -MAX_RAW_PACKET_DELTA;
+
+            m_accumDeltaY += rawDelta;
+
+            m_relPosition.y = rawDelta / m_fSensitivityY;
             if( m_relPosition.y > MAX_THRESH ) m_relPosition.y = MAX_THRESH;
             else if( m_relPosition.y < MIN_THRESH ) m_relPosition.y = MIN_THRESH;
 
             return -m_relPosition.y;
         }
-    	break;
+        break;
+    case DIMOFS_Z:
+        {
+            // Track scroll wheel separately so it never corrupts m_absPosition.y
+            float rawDelta = value - m_absPositionZ;
+            m_absPositionZ = value;
+
+            float relZ = rawDelta / m_fSensitivityY;
+            if( relZ > MAX_THRESH ) relZ = MAX_THRESH;
+            else if( relZ < MIN_THRESH ) relZ = MIN_THRESH;
+
+            return -relZ;
+        }
+        break;
     default:
         break;
     }
     return 0.0f;
+}
+
+void Mouse::ConsumeRawDeltas( float& outDx, float& outDy )
+{
+    outDx = m_accumDeltaX;
+    outDy = m_accumDeltaY;
+    m_accumDeltaX = 0.0f;
+    m_accumDeltaY = 0.0f;
+}
+
+void Mouse::ResetRawDeltas()
+{
+    m_accumDeltaX = 0.0f;
+    m_accumDeltaY = 0.0f;
 }
 
 //==============================================================================

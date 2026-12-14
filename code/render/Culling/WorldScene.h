@@ -114,6 +114,9 @@ public:
 
    void SetRenderAll(bool iRenderAll){ mRenderAll = iRenderAll; }
 
+   // Distance (m) the world is drawn to unless a far-plane locator asks for more.
+   static float GetDefaultDrawDist();
+
    void HandleEvent( EventEnum id, void* pEventData );
 
 protected:
@@ -179,6 +182,11 @@ protected:
     bool IsSphereInCone( rmt::Vector& irCenter, float iRadius );
     rmt::Vector mViewVector, mViewPosn;
     float mViewSinInv, mViewSinSqr, mViewCosSqr;
+
+    // Small objects farther than radius * sqrt(mSmallThingCullScaleSqr) are
+    // too small to see and are skipped (see UpdateSmallThingCull).
+    void UpdateSmallThingCull( tPointCamera* pCam );
+    float mSmallThingCullScaleSqr;
    ////////////////////////////////////////////////////////////
    // Private Statics
    ////////////////////////////////////////////////////////////

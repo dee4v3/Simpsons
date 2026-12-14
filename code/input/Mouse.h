@@ -55,6 +55,10 @@ public:
 
 	float CalculateMouseAxis( int mouseAxis, float value );
 
+    // Accumulated raw DirectInput mouse counts since last ConsumeRawDeltas()
+    void ConsumeRawDeltas( float& outDx, float& outDy );
+    void ResetRawDeltas();
+
     // Sets up a mapping from a dxkey/direction to a virtual button
     virtual bool SetMap( int dxKey, eDirectionType dir, int virtualButton );
     // Retrieves the virtual button of the given type mapped to a dxKey, direction
@@ -73,6 +77,9 @@ private:
 private:
 	MouseCoord	m_relPosition;
     MouseCoord  m_absPosition;
+    float       m_absPositionZ;
+    float       m_accumDeltaX;
+    float       m_accumDeltaY;
     float       m_fSensitivityX;
     float       m_fSensitivityY;
     int         m_ButtonMap[ NUM_MAPTYPES ][ NUM_MOUSE_BUTTONS ][ NUM_DIRTYPES ];

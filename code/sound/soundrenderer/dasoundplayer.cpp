@@ -698,9 +698,10 @@ void daSoundClipStreamPlayer::UnCapture( void )
                 {
                     rAssert( m_ClipInfo.m_pClipPlayer != NULL );
 
-                    // Detach the clip
+                    // Detach the clip and clear any positional group before recycling
                     m_ClipInfo.m_pClipPlayer->Stop( );
                     m_ClipInfo.m_pClipPlayer->SetClip( NULL );
+                    m_ClipInfo.m_pClipPlayer->SetPositionalGroup( NULL );
 
                     break;
                 }
@@ -1135,9 +1136,10 @@ void daSoundClipStreamPlayer::HookUpAndCuePlayer( void )
             IRadSoundClip * pClip = pFileInstance->GetSoundClip( );
             rAssert( NULL != pClip );
             
-            // Attach the clip to the player
-            m_ClipInfo.m_pClipPlayer->SetClip( pClip );
+            // Set positional group BEFORE attaching the clip so SetClip() allocates
+            // the matching 2D or 3D DirectSound buffer cleanly.
             m_ClipInfo.m_pClipPlayer->SetPositionalGroup( m_IsPositional ? m_pPositionalGroup : NULL );
+            m_ClipInfo.m_pClipPlayer->SetClip( pClip );
             
             break;
         }

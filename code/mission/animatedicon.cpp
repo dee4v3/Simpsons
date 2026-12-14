@@ -278,8 +278,10 @@ void AnimatedIcon::Update( unsigned int elapsedMilliseconds )
         iconBoundingSphere.radius = 1.0f;
     }
 
-    if ( GetFlag( (Flag)RENDERING ) && GetGameplayManager()->TestPosInFrustrumOfPlayer(iconBoundingSphere.centre, 0, iconBoundingSphere.radius))
-    {    
+    // Test out to the world's draw distance, not the frustum test's shorter
+    // default far plane, so icons stay visible as far as the world around them.
+    if ( GetFlag( (Flag)RENDERING ) && GetGameplayManager()->TestPosInFrustrumOfPlayer(iconBoundingSphere.centre, 0, iconBoundingSphere.radius, WorldScene::GetDefaultDrawDist()))
+    {
         if ( mDSGEntity )
         {
             mDSGEntity->m_Visible = true;
@@ -774,8 +776,9 @@ void AnimatedIcon::AnimIconDSG::Display()
 {
     if( m_Visible )
     {
-        extern bool g_ParticleLOD;
-        g_ParticleLOD = true;
+        // Icons used to turn on the engine's particle LOD (g_ParticleLOD) here,
+        // which hid their sparkles beyond 30 m. It stays off so the sparkles
+        // show as far away as the icon itself.
         bool wasBBQManagerEnabled = BillboardQuadManager::sEnabled;
         BillboardQuadManager::Enable();
         if ( m_ScalingEnabled )
@@ -801,6 +804,5 @@ void AnimatedIcon::AnimIconDSG::Display()
         {
             BillboardQuadManager::Disable();
         }
-        g_ParticleLOD = false;
     }
 }

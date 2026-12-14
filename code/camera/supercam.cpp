@@ -154,6 +154,7 @@ SuperCam::~SuperCam()
         mCamera->Release();
     }
 
+#ifndef WORLD_BUILDER
     if ( mController )
     {
         InputManager* im = InputManager::GetInstance();
@@ -163,6 +164,7 @@ SuperCam::~SuperCam()
         im->UnregisterMappable( static_cast<unsigned int>( controllerID ), mControllerHandle );
         mController->Release();
     }
+#endif
 }
 
 //=============================================================================
@@ -918,6 +920,7 @@ void SuperCam::CorrectDist( const rmt::Vector& pos, rmt::Vector& targ )
 //=============================================================================
 void SuperCam::InitMyController( int controllerID )
 {
+#ifndef WORLD_BUILDER
 MEMTRACK_PUSH_GROUP( "SuperCam" );
     if ( mController == NULL )
     {
@@ -943,6 +946,7 @@ MEMTRACK_PUSH_GROUP( "SuperCam" );
         }
     }
 MEMTRACK_POP_GROUP("SuperCam");
+#endif
 }
 
 //=============================================================================
@@ -957,6 +961,7 @@ MEMTRACK_POP_GROUP("SuperCam");
 //=============================================================================
 void SuperCam::ShutDownMyController()
 {
+#ifndef WORLD_BUILDER
     if ( mControllerHandle != -1 )
     {
         InputManager* im = InputManager::GetInstance();
@@ -967,6 +972,7 @@ void SuperCam::ShutDownMyController()
         im->UnregisterMappable( static_cast<unsigned int>( controllerID ), mController );
         mControllerHandle = -1;
     }
+#endif
 }
 
 //=============================================================================

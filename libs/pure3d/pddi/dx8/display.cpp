@@ -27,6 +27,68 @@ D3DFORMAT depthFormatTable[4][7] = {
     { D3DFMT_D15S1, D3DFMT_D24S8, D3DFMT_D24X4S4, D3DFMT_D16, D3DFMT_D16_LOCKABLE, D3DFMT_D32, D3DFMT_D24X8}, // 16 bit, stencil
     { D3DFMT_D24S8, D3DFMT_D24X4S4, D3DFMT_D15S1, D3DFMT_D32, D3DFMT_D24X8, D3DFMT_D16, D3DFMT_D16_LOCKABLE}  // 32 bit, stencil
 };
+static const int depthFormatCount = sizeof(depthFormatTable[0]) / sizeof(depthFormatTable[0][0]);
+
+// Multisample anti-aliasing (pddiDisplayInit::nSamples). The sample counts
+// the renderer offers, highest first. A request between two of them gets the
+// lower one, and a request below the lowest (0 or 1) means off. When the
+// hardware cannot multisample the chosen colour and depth formats at a count,
+// InitDisplay steps down this list until it can, ending at off.
+static const int multiSampleCounts[] = { 16, 8, 4, 2 };
+static const int multiSampleCountTotal = sizeof(multiSampleCounts) / sizeof(multiSampleCounts[0]);
+static const int multiSampleOff = 0;
+
+// The highest offered sample count that is not above 'requested', or
+// multiSampleOff when 'requested' is below the lowest offered count.
+static int OfferedSampleCountAtMost(int requested)
+{
+    for(int i = 0; i < multiSampleCountTotal; i++)
+    {
+        if(multiSampleCounts[i] <= requested)
+        {
+            return multiSampleCounts[i];
+        }
+    }
+    return multiSampleOff;
+}
+
+// The next offered sample count below 'samples' (multiSampleOff below the lowest).
+static int NextLowerSampleCount(int samples)
+{
+    return OfferedSampleCountAtMost(samples - 1);
+}
+
+// D3D9's multisample type for a sample count. D3DMULTISAMPLE_n_SAMPLES has
+// the value n (D3DMULTISAMPLE_2_SAMPLES == 2 ... D3DMULTISAMPLE_16_SAMPLES == 16).
+static D3DMULTISAMPLE_TYPE MultiSampleTypeFor(int samples)
+{
+    return (samples == multiSampleOff) ? D3DMULTISAMPLE_NONE : D3DMULTISAMPLE_TYPE(samples);
+}
+
+// Fill in the multisampling part of the present parameters. D3D9 does not
+// allow D3DSWAPEFFECT_FLIP with a multisampled back buffer, so multisampling
+// uses DISCARD; without multisampling the swap chain stays FLIP, as the game
+// always had. Quality level 0 is valid for every supported
+// D3DMULTISAMPLE_n_SAMPLES type. The auto depth buffer is created with the
+// back buffer's multisample type.
+static void SetMultiSampleParameters(D3DPRESENT_PARAMETERS& pp, int samples)
+{
+    pp.MultiSampleType    = MultiSampleTypeFor(samples);
+    pp.MultiSampleQuality = 0;
+    pp.SwapEffect         = (samples == multiSampleOff) ? D3DSWAPEFFECT_FLIP : D3DSWAPEFFECT_DISCARD;
+}
+
+// The display mode format a full-screen back buffer format is shown in: D3D9
+// shows a back buffer with alpha in the matching display format without it.
+static D3DFORMAT DisplayFormatFor(D3DFORMAT backBufferFormat)
+{
+    switch(backBufferFormat)
+    {
+        case D3DFMT_A8R8G8B8: return D3DFMT_X8R8G8B8;
+        case D3DFMT_A1R5G5B5: return D3DFMT_X1R5G5B5;
+        default:              return backBufferFormat;
+    }
+}
 
 bool g_videoCardLayerdShaderBusted = false;
 
@@ -80,6 +142,9 @@ d3dDisplay::d3dDisplay(pddiDisplayInfo* info, LPDIRECT3D9 d)
 
 	m_ForceVSync = false;
 
+    multiSampleCount = multiSampleOff;
+    parkedDepthSurface = NULL;
+
     //[cbc]Collect display specific disable hacks here
     D3DADAPTER_IDENTIFIER9 adaptID;
     if(d && D3D_OK == d->GetAdapterIdentifier(adapterID, 0, &adaptID))
@@ -111,6 +176,8 @@ d3dDisplay::d3dDisplay(pddiDisplayInfo* info, LPDIRECT3D9 d)
 
 d3dDisplay::~d3dDisplay()
 {
+    ReleaseParkedDepthSurface();
+
     if(d3dDevice)
     {
         // jpatry: Hide the window before destroying the context.
@@ -276,7 +343,6 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
     pddiDisplayMode mode = init->displayMode;
     int colourBufferCount = 1;
     unsigned bufMask = init->bufferMask;
-    unsigned nSamples = 0;
     lockToVsync = init->lockToVsync;
     asyncSwap = init->asyncSwap;
 
@@ -360,24 +426,56 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
         }
     }
 
+    // Multisample anti-aliasing: start from the offered sample count at or
+    // below the request (pddiDisplayInit::nSamples; 0 or 1 = off) and step
+    // down until the hardware can multisample both the back buffer format and
+    // a depth format at that count, with the real windowed/full-screen flag.
+    // A depth format that cannot be multisampled is passed over for the next
+    // one in the table; if none can be at this count, the count goes down
+    // rather than going without a depth buffer. With multisampling off this
+    // picks the depth format exactly as before: the first one in the table
+    // the adapter supports.
+    const bool windowed = (displayMode == PDDI_DISPLAY_WINDOW);
+    int samples = OfferedSampleCountAtMost(init->nSamples);
     {
         D3DFORMAT* testDepthFormats = depthFormatTable[((displayDepth == 32) ? 1 : 0) | ((bufferMask & PDDI_BUFFER_STENCIL) ? 2 : 0)];
-        depthBufferFormat = D3DFMT_UNKNOWN;
 
-        for(int i = 0; i < 7; i++)
+        for(;;)
         {
-            if(D3D_OK == d3d->CheckDeviceFormat(adapterID, D3DDEVTYPE_HAL, colourBufferFormat, 
-                                                            D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE , testDepthFormats[i]))
+            depthBufferFormat = D3DFMT_UNKNOWN;
+
+            const bool multiSampled = (samples != multiSampleOff);
+            if(!multiSampled || CanMultiSample(colourBufferFormat, windowed, samples))
             {
-                depthBufferFormat = testDepthFormats[i];
+                for(int i = 0; i < depthFormatCount; i++)
+                {
+                    if((D3D_OK == d3d->CheckDeviceFormat(adapterID, D3DDEVTYPE_HAL, colourBufferFormat,
+                                                                    D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE , testDepthFormats[i])) &&
+                       (!multiSampled || CanMultiSample(testDepthFormats[i], windowed, samples)))
+                    {
+                        depthBufferFormat = testDepthFormats[i];
+                        break;
+                    }
+                }
+            }
+
+            if((depthBufferFormat != D3DFMT_UNKNOWN) || !multiSampled)
+            {
                 break;
             }
+            samples = NextLowerSampleCount(samples);
         }
         PDDIASSERT(depthBufferFormat != D3DFMT_UNKNOWN);
     }
 
-    //if(nSamples == 1)
-        nSamples = 0;
+    // A request of 1 sample is "off" rather than a reduction.
+    if((init->nSamples > 1) && (samples < init->nSamples))
+    {
+        char note[160];
+        sprintf_s(note, sizeof(note), "PDDI Direct3D: anti-aliasing reduced from %d to %d samples (0 = off); the higher count is not supported for this mode\n",
+                  init->nSamples, samples);
+        OutputDebugString(note);
+    }
 
     /*
      D3DFMT_D16_LOCKABLE         =  70,
@@ -392,16 +490,19 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
 
     ZeroMemory( &d3dpp, sizeof(d3dpp) );
     d3dpp.Windowed               = mode == PDDI_DISPLAY_WINDOW;
-    d3dpp.SwapEffect             = D3DSWAPEFFECT_FLIP;
     d3dpp.BackBufferCount        = nColourBuffer ;
-    d3dpp.MultiSampleType        = D3DMULTISAMPLE_TYPE(nSamples);
+    SetMultiSampleParameters(d3dpp, samples);   // MultiSampleType, MultiSampleQuality and SwapEffect
     d3dpp.EnableAutoDepthStencil = TRUE;
     d3dpp.AutoDepthStencilFormat = depthBufferFormat;
     d3dpp.hDeviceWindow          = hWnd;
     d3dpp.BackBufferWidth        = displayWidth;
     d3dpp.BackBufferHeight       = displayHeight;
     d3dpp.BackBufferFormat       = colourBufferFormat;
-    d3dpp.FullScreen_RefreshRateInHz = (mode == PDDI_DISPLAY_WINDOW) ? 0 : D3DPRESENT_RATE_DEFAULT;
+    // Full screen runs at the highest refresh rate the adapter lists for this
+    // exact mode, rather than the driver's default (often 60 Hz). A window
+    // shows at the desktop's rate, and D3D9 requires 0 for it.
+    d3dpp.FullScreen_RefreshRateInHz = windowed ? 0 :
+        HighestRefreshRate(displayWidth, displayHeight, DisplayFormatFor(colourBufferFormat));
     // DX8 only applied this to fullscreen (FullScreen_PresentationInterval) and
     // never waited for vsync in a FLIP window. DX9 applies it to windows too,
     // and its DEFAULT waits for vsync, so use the same setting in both modes.
@@ -410,8 +511,28 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
 
     if(d3dDevice)
     {
+        // Reset fails while the application holds the auto depth buffer.
+        ReleaseParkedDepthSurface();
+
         ignoreDisplayChange = true;
-        int rc = d3dDevice->Reset(&d3dpp);
+        HRESULT rc = d3dDevice->Reset(&d3dpp);
+
+        if(FAILED(rc) && (samples != multiSampleOff))
+        {
+            // The checks above passed, but a multisampled Reset can still
+            // fail (for example out of video memory at a high resolution).
+            // Try once more without multisampling, so d3dpp, which the
+            // device-lost loop in SwapBuffers resets with again, holds the
+            // parameters the game always used.
+            char note[160];
+            sprintf_s(note, sizeof(note), "PDDI Direct3D: Reset with %d-sample anti-aliasing failed (0x%08lX); retrying without anti-aliasing\n",
+                      samples, (unsigned long)rc);
+            OutputDebugString(note);
+
+            samples = multiSampleOff;
+            SetMultiSampleParameters(d3dpp, samples);
+            rc = d3dDevice->Reset(&d3dpp);
+        }
         ignoreDisplayChange = false;
 
 /*      if(rc != D3DERR_DEVICELOST)
@@ -420,7 +541,7 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
         }*/
 
         reset = true;
-        forceInit = true;
+        forceInit = false;
     }
     else
     {
@@ -463,6 +584,8 @@ bool d3dDisplay::InitDisplay(const pddiDisplayInit* init)
             }
         }
     }
+
+    multiSampleCount = samples;
 
     if(needResize)
     {
@@ -524,23 +647,37 @@ bool d3dDisplay::HasReset(void)
         InitDisplay(&displayInit);
 
     forceInit = false;
-    return reset;
+    bool wasReset = reset;
+    reset = false;
+    return wasReset;
 }
 
 //------------------------------------------------------------------------
 void d3dDisplay::SwapBuffers(void)
 {
-    reset = false;
     HRESULT hr = d3dDevice->Present(0,0,0,0);
 
-    if(hr != D3D_OK)
+    if(hr == D3DERR_DEVICELOST || hr == D3DERR_DEVICENOTRESET)
     {
         hr = d3dDevice->TestCooperativeLevel();
         while (hr != D3D_OK)
         {
             if (hr == D3DERR_DEVICENOTRESET)
             {
+                // Reset fails while the application holds the auto depth buffer.
+                ReleaseParkedDepthSurface();
                 hr = d3dDevice->Reset(&d3dpp);
+
+                // A multisampled Reset that fails for a reason other than the
+                // device still being lost (for example out of video memory)
+                // would fail the same way on every pass, and this loop would
+                // never end. Try the next pass without multisampling; the
+                // InitDisplay after recovery (forceInit) asks for it again.
+                if (FAILED(hr) && (hr != D3DERR_DEVICELOST) && (d3dpp.MultiSampleType != D3DMULTISAMPLE_NONE))
+                {
+                    SetMultiSampleParameters(d3dpp, multiSampleOff);
+                    multiSampleCount = multiSampleOff;
+                }
             }
             ::Sleep(500);
             // Make sure we're still processing messages
@@ -561,6 +698,60 @@ void d3dDisplay::SwapBuffers(void)
         forceInit = true;
         reset = true;
         SendMessage((HWND)hWnd, WM_PDDI_DRAW_ENABLE, 1, 0);
+    }
+}
+
+//------------------------------------------------------------------------
+// Multisampling support
+//------------------------------------------------------------------------
+// Whether the hardware can multisample 'format' (a back buffer or depth
+// buffer format) with 'samples' samples, in a window or full screen. D3D9
+// requires both the colour and the depth format to pass this check.
+bool d3dDisplay::CanMultiSample(D3DFORMAT format, bool windowed, int samples)
+{
+    return D3D_OK == d3d->CheckDeviceMultiSampleType(adapterID, D3DDEVTYPE_HAL, format,
+                                                     windowed ? TRUE : FALSE, MultiSampleTypeFor(samples), NULL);
+}
+
+// The highest refresh rate the adapter lists for a full-screen mode of exactly
+// this size in 'displayFormat', or D3DPRESENT_RATE_DEFAULT (the driver's
+// choice) when it lists none.
+UINT d3dDisplay::HighestRefreshRate(int width, int height, D3DFORMAT displayFormat)
+{
+    UINT best = D3DPRESENT_RATE_DEFAULT;
+    UINT modeCount = d3d->GetAdapterModeCount(adapterID, displayFormat);
+    for(UINT i = 0; i < modeCount; i++)
+    {
+        D3DDISPLAYMODE mode;
+        if((D3D_OK == d3d->EnumAdapterModes(adapterID, displayFormat, i, &mode)) &&
+           (mode.Width == (UINT)width) && (mode.Height == (UINT)height) &&
+           (mode.RefreshRate > best))
+        {
+            best = mode.RefreshRate;
+        }
+    }
+    return best;
+}
+
+void d3dDisplay::ParkAutoDepthSurface(LPDIRECT3DSURFACE9 depth)
+{
+    ReleaseParkedDepthSurface();
+    parkedDepthSurface = depth;
+}
+
+LPDIRECT3DSURFACE9 d3dDisplay::UnparkAutoDepthSurface(void)
+{
+    LPDIRECT3DSURFACE9 depth = parkedDepthSurface;
+    parkedDepthSurface = NULL;
+    return depth;
+}
+
+void d3dDisplay::ReleaseParkedDepthSurface(void)
+{
+    if(parkedDepthSurface)
+    {
+        parkedDepthSurface->Release();
+        parkedDepthSurface = NULL;
     }
 }
 

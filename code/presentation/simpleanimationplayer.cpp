@@ -248,6 +248,12 @@ void SimpleAnimationPlayer::DoRender()
         mpViewCamera = view->GetCamera();
         mpViewCamera->AddRef();
 
+        // The cut-scene camera (NIS or gag) replaces the full-screen world
+        // view, so it gets the same Hor+ widescreen treatment as the gameplay
+        // cameras: a wider view instead of a stretched 4:3 one on a display
+        // wider than 4:3 (see tCamera::EnableHorPlus).
+        mpCamera->EnableHorPlus( true );
+
         view->SetCamera( mpCamera );
 
         mbSetCamera = true;

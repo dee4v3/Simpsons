@@ -152,7 +152,87 @@ unsigned char gFont[] =
 // Define the starting resolution.
 //
 static const Win32Platform::Resolution StartingResolution = Win32Platform::Res_800x600;
-static const int StartingBPP = 32;
+static const int StartingBPP = Win32Platform::DisplayBPP;
+
+//
+// The one table of display resolutions.  TranslateResolution, the config
+// file (LoadConfig / SaveConfig) and the Display menu all read it, so a mode
+// is added by appending a Resolution enum value and one row here.
+//
+struct ResolutionInfo
+{
+    Win32Platform::Resolution res;
+    int width;
+    int height;
+    const char* configString;   // value of "resolution=" in simpsons.ini
+    const char* menuString;     // text shown in the Display menu
+};
+
+static const ResolutionInfo ResolutionTable[] =
+{
+    // Original modes.  The config strings must stay exactly as the 2003
+    // game wrote them so existing simpsons.ini files keep working.
+    { Win32Platform::Res_640x480,    640,  480, "640x480",   "640 x 480"   },
+    { Win32Platform::Res_800x600,    800,  600, "800x600",   "800 x 600"   },
+    { Win32Platform::Res_1024x768,  1024,  768, "1024x768",  "1024 x 768"  },
+    { Win32Platform::Res_1152x864,  1152,  864, "1152x864",  "1152 x 864"  },
+    { Win32Platform::Res_1280x1024, 1280, 1024, "1280x1024", "1280 x 1024" },
+    { Win32Platform::Res_1600x1200, 1600, 1200, "1600x1200", "1600 x 1200" },
+
+    // Modes added by the PC port.
+    { Win32Platform::Res_1280x720,  1280,  720, "1280x720",  "1280 x 720"  },
+    { Win32Platform::Res_1366x768,  1366,  768, "1366x768",  "1366 x 768"  },
+    { Win32Platform::Res_1600x900,  1600,  900, "1600x900",  "1600 x 900"  },
+    { Win32Platform::Res_1920x1080, 1920, 1080, "1920x1080", "1920 x 1080" },
+    { Win32Platform::Res_1920x1200, 1920, 1200, "1920x1200", "1920 x 1200" },
+    { Win32Platform::Res_1920x1440, 1920, 1440, "1920x1440", "1920 x 1440" },
+    { Win32Platform::Res_2048x1536, 2048, 1536, "2048x1536", "2048 x 1536" },
+    { Win32Platform::Res_2560x1080, 2560, 1080, "2560x1080", "2560 x 1080" },
+    { Win32Platform::Res_2560x1440, 2560, 1440, "2560x1440", "2560 x 1440" },
+    { Win32Platform::Res_2560x1600, 2560, 1600, "2560x1600", "2560 x 1600" },
+    { Win32Platform::Res_3440x1440, 3440, 1440, "3440x1440", "3440 x 1440" },
+    { Win32Platform::Res_3840x1600, 3840, 1600, "3840x1600", "3840 x 1600" },
+    { Win32Platform::Res_3840x2160, 3840, 2160, "3840x2160", "3840 x 2160" }
+};
+
+static const int NumResolutionTableEntries = sizeof( ResolutionTable ) / sizeof( ResolutionTable[ 0 ] );
+
+static_assert( NumResolutionTableEntries == Win32Platform::NUM_RESOLUTIONS,
+               "ResolutionTable needs exactly one row per Win32Platform::Resolution value" );
+
+//
+// Returns the table row for a resolution, or NULL if the value is not in the
+// table.  Searching by value (rather than indexing) keeps an out-of-range
+// enum from reading past the table.
+//
+static const ResolutionInfo* FindResolutionInfo( Win32Platform::Resolution res )
+{
+    for( int i = 0; i < NumResolutionTableEntries; i++ )
+    {
+        if( ResolutionTable[ i ].res == res )
+        {
+            return &ResolutionTable[ i ];
+        }
+    }
+
+    return NULL;
+}
+
+//
+// Anti-aliasing levels offered by the Display menu and accepted from
+// simpsons.ini, as multisamples per pixel, lowest first.  0 is off.  The
+// renderer steps down to a lower level if the graphics card cannot do the
+// one asked for.
+//
+static const int AntiAliasingLevels[] = { 0, 2, 4, 8 };
+static const int NumAntiAliasingLevels = sizeof( AntiAliasingLevels ) / sizeof( AntiAliasingLevels[ 0 ] );
+
+// Anti-aliasing used when simpsons.ini has no (valid) "antialiasing=" entry.
+static const int DefaultAntiAliasing = 0;
+
+// Number of config properties the platform writes to the #System section:
+// display, resolution, bpp, gamma and antialiasing.
+static const int NumSystemConfigProperties = 5;
 
 // This specifies the PDDI DLL to use.  We are using directx8.
 #ifdef RAD_DEBUG
@@ -171,6 +251,115 @@ static const char ApplicationName[] = "The Simpsons: Hit & Run";
 
 // The window style
 static const DWORD WndStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+
+// The window's extended style (CreateWindow uses none).  Needed to work out
+// the size of the frame around the client area.
+static const DWORD WndExStyle = 0;
+
+//==============================================================================
+// GetMonitorWorkArea
+//==============================================================================
+// Description: Returns the work area (the desktop minus the taskbar and any
+//              other docked bars) of the monitor showing a window.  This
+//              replaces the original "halve the screen width while it is
+//              over 1600" guess at multi-monitor desktops, which on a 4K
+//              desktop centred windows wrongly and stopped wide windows from
+//              getting their frame.
+//
+// Parameters:  hWnd - the window, or NULL before the game window exists, in
+//                     which case the primary monitor is used.
+//
+// Return:      The work area, in virtual-desktop coordinates.
+//
+//==============================================================================
+static RECT GetMonitorWorkArea( HWND hWnd )
+{
+    HMONITOR monitor = NULL;
+    if( hWnd != NULL )
+    {
+        monitor = MonitorFromWindow( hWnd, MONITOR_DEFAULTTONEAREST );
+    }
+    else
+    {
+        // The primary monitor is the one that contains the desktop origin.
+        POINT desktopOrigin = { 0, 0 };
+        monitor = MonitorFromPoint( desktopOrigin, MONITOR_DEFAULTTOPRIMARY );
+    }
+
+    MONITORINFO monitorInfo;
+    monitorInfo.cbSize = sizeof( monitorInfo );
+    if( monitor != NULL && GetMonitorInfo( monitor, &monitorInfo ) )
+    {
+        return monitorInfo.rcWork;
+    }
+
+    // Not expected to happen; fall back to the primary monitor's work area,
+    // or failing that its whole screen.
+    RECT workArea;
+    if( !SystemParametersInfo( SPI_GETWORKAREA, 0, &workArea, 0 ) )
+    {
+        workArea.left = 0;
+        workArea.top = 0;
+        workArea.right = GetSystemMetrics( SM_CXSCREEN );
+        workArea.bottom = GetSystemMetrics( SM_CYSCREEN );
+    }
+    return workArea;
+}
+
+//==============================================================================
+// CalculateWindowRect
+//==============================================================================
+// Description: Works out where the game window goes so that its CLIENT area
+//              (which becomes the back buffer) is exactly the requested
+//              size: the caption and frame are added around it, and the
+//              whole window is centred in the work area.
+//
+// Parameters:  clientWidth, clientHeight - the wanted client area size
+//              workArea - the work area to centre the window in
+//              windowRect - receives the outer window rectangle
+//
+// Return:      true if the whole window fits in the work area.  If it does
+//              not, the window is placed at the work area's top-left corner
+//              (keeping the caption reachable), still at its full size.
+//
+//==============================================================================
+static bool CalculateWindowRect( int clientWidth, int clientHeight, const RECT& workArea, RECT& windowRect )
+{
+    // Grow the client rectangle by the caption and frame.
+    RECT frameRect;
+    frameRect.left = 0;
+    frameRect.top = 0;
+    frameRect.right = clientWidth;
+    frameRect.bottom = clientHeight;
+    AdjustWindowRectEx( &frameRect, WndStyle, FALSE, WndExStyle );
+
+    int windowWidth = frameRect.right - frameRect.left;
+    int windowHeight = frameRect.bottom - frameRect.top;
+    int workWidth = workArea.right - workArea.left;
+    int workHeight = workArea.bottom - workArea.top;
+
+    bool fits = ( windowWidth <= workWidth ) && ( windowHeight <= workHeight );
+
+    // Centre in the work area; along an axis where the window is too big,
+    // line it up with the work area's top or left edge instead.
+    int left = workArea.left;
+    int top = workArea.top;
+    if( windowWidth < workWidth )
+    {
+        left += ( workWidth - windowWidth ) / 2;
+    }
+    if( windowHeight < workHeight )
+    {
+        top += ( workHeight - windowHeight ) / 2;
+    }
+
+    windowRect.left = left;
+    windowRect.top = top;
+    windowRect.right = left + windowWidth;
+    windowRect.bottom = top + windowHeight;
+
+    return fits;
+}
 
 // The gamma of the desktop.. needed to reset it on alt-tabs.
 static WORD DesktopGammaRamp[ 3 ][ 256 ] = { 0 };
@@ -317,41 +506,23 @@ bool Win32Platform::InitializeWindow( HINSTANCE hInstance )
     Wndclass.lpszClassName = ApplicationName;
     ::RegisterClass(&Wndclass);
 
-    // Set up the window.
+    // Set up the window: a client area of the starting resolution, centred
+    // in the primary monitor's work area (the window does not exist yet, so
+    // there is no other monitor to ask about).
     int x, y;
     TranslateResolution( StartingResolution, x, y );
 
-    RECT clientRect;
-    clientRect.left = 0;
-    clientRect.top = 0;
-    clientRect.right = x;
-    clientRect.bottom = y;
-
-    // for windowed mode, center the screen
-    int nScreenWidth = GetSystemMetrics(SM_CXSCREEN);
-    int nScreenHeight = GetSystemMetrics(SM_CYSCREEN);
-
-    while (nScreenWidth > 1600 ) // probably multimonitor
-    {
-        nScreenWidth /= 2;
-    }
-
-    // centre the window
-    clientRect.left = (nScreenWidth-x)/2;
-    clientRect.top  = (nScreenHeight-y)/2;
-    clientRect.right += clientRect.left;
-    clientRect.bottom += clientRect.top;
-
-    AdjustWindowRect(&clientRect,WndStyle,FALSE);
+    RECT windowRect;
+    CalculateWindowRect( x, y, GetMonitorWorkArea( NULL ), windowRect );
 
     // Create the game's main window.
     mhWnd = ::CreateWindow(ApplicationName,
         ApplicationName,
         WndStyle,
-        clientRect.left,
-        clientRect.top,
-        clientRect.right-clientRect.left, 
-        clientRect.bottom-clientRect.top,
+        windowRect.left,
+        windowRect.top,
+        windowRect.right-windowRect.left,
+        windowRect.bottom-windowRect.top,
         NULL,
         NULL,
         mhInstance,
@@ -896,17 +1067,38 @@ bool Win32Platform::OnDriveError( radFileError error, const char* pDriveName, vo
 // Description: Sets the screen resolution
 //
 // Parameters:  res - desired resolution
+//              bpp - colour depth (the game always passes DisplayBPP)
+//              fullscreen - exclusive fullscreen if true, else a window
 //
 // Returns:     true if successful
-//              false if not supported
+//              false if not supported, or (windowed) if the window would
+//              not fit on the desktop; nothing is changed in that case.
 //
-// Notes:
+// Notes:       Always re-initialises the display, so it is also how a new
+//              anti-aliasing setting is applied.
 //=============================================================================
 
 bool Win32Platform::SetResolution( Resolution res, int bpp, bool fullscreen )
 {
     // Check if resolution is supported.
     if( !IsResolutionSupported( res, bpp ) )
+    {
+        return false;
+    }
+
+    // While the game is windowed the desktop is at its own resolution, so
+    // its work area can be read now.  In exclusive fullscreen the monitor
+    // runs at the game's mode, so the work area remembered from the last
+    // time the game was windowed is used instead.
+    if( !mFullscreen )
+    {
+        UpdateDesktopWorkArea();
+    }
+
+    // A window must fit on the desktop with its caption and frame;
+    // otherwise its client area (the back buffer) could not be the size
+    // asked for.  Fullscreen modes have no such limit.
+    if( !fullscreen && !DoesWindowFitDesktop( res ) )
     {
         return false;
     }
@@ -977,6 +1169,94 @@ bool Win32Platform::IsFullscreen() const
 }
 
 //=============================================================================
+// Win32Platform::GetNumAntiAliasingLevels
+//=============================================================================
+// Description: Returns how many anti-aliasing levels the game offers
+//              (including off).
+//
+// Parameters:  n/a
+//
+// Returns:     number of levels
+//
+// Notes:
+//=============================================================================
+
+int Win32Platform::GetNumAntiAliasingLevels()
+{
+    return NumAntiAliasingLevels;
+}
+
+//=============================================================================
+// Win32Platform::GetAntiAliasingLevel
+//=============================================================================
+// Description: Returns the samples per pixel of an anti-aliasing level.
+//
+// Parameters:  index - 0 to GetNumAntiAliasingLevels()-1, lowest first
+//
+// Returns:     samples per pixel; 0 (off) for an index out of range
+//
+// Notes:
+//=============================================================================
+
+int Win32Platform::GetAntiAliasingLevel( int index )
+{
+    if( index < 0 || index >= NumAntiAliasingLevels )
+    {
+        rAssert( false );
+        return DefaultAntiAliasing;
+    }
+
+    return AntiAliasingLevels[ index ];
+}
+
+//=============================================================================
+// Win32Platform::SetAntiAliasing
+//=============================================================================
+// Description: Records the anti-aliasing to use from the next display
+//              (re)initialisation, i.e. the next SetResolution.
+//
+// Parameters:  samples - samples per pixel; must be one of the levels from
+//                        GetAntiAliasingLevel, anything else means off.
+//
+// Returns:     n/a
+//
+// Notes:
+//=============================================================================
+
+void Win32Platform::SetAntiAliasing( int samples )
+{
+    mAntiAliasing = DefaultAntiAliasing;
+
+    for( int i = 0; i < NumAntiAliasingLevels; i++ )
+    {
+        if( AntiAliasingLevels[ i ] == samples )
+        {
+            mAntiAliasing = samples;
+            return;
+        }
+    }
+}
+
+//=============================================================================
+// Win32Platform::GetAntiAliasing
+//=============================================================================
+// Description: Returns the anti-aliasing setting.
+//
+// Parameters:  n/a
+//
+// Returns:     samples per pixel (0 = off).  This is the setting the game
+//              asks for; the renderer may use fewer samples if the graphics
+//              card cannot do that many.
+//
+// Notes:
+//=============================================================================
+
+int Win32Platform::GetAntiAliasing() const
+{
+    return mAntiAliasing;
+}
+
+//=============================================================================
 // Win32Platform::GetConfigName
 //=============================================================================
 // Description: Returns the name of the win32 platform's config
@@ -1007,7 +1287,9 @@ const char* Win32Platform::GetConfigName() const
 
 int Win32Platform::GetNumProperties() const
 {
-    return 4;
+    // GameConfigManager sizes its save buffer from this, one line per
+    // property, so it must cover every WriteProperty in SaveConfig.
+    return NumSystemConfigProperties;
 }
 
 //=============================================================================
@@ -1024,10 +1306,14 @@ int Win32Platform::GetNumProperties() const
 
 void Win32Platform::LoadDefaults()
 {
+    // Anti-aliasing starts off; set it first so the display is initialised
+    // with it below.
+    SetAntiAliasing( DefaultAntiAliasing );
+
 #ifdef RAD_DEBUG
-    SetResolution( StartingResolution, StartingBPP, !CommandLineOptions::Get( CLO_WINDOW_MODE ) );
+    ApplyConfiguredResolution( StartingResolution, !CommandLineOptions::Get( CLO_WINDOW_MODE ) );
 #else
-    SetResolution( StartingResolution, StartingBPP, true );
+    ApplyConfiguredResolution( StartingResolution, true );
 #endif
     
 
@@ -1051,56 +1337,44 @@ void Win32Platform::LoadConfig( ConfigString& config )
     char property[ ConfigString::MaxLength ];
     char value[ ConfigString::MaxLength ];
 
+    // Start from the active settings, so a key missing from the file keeps
+    // its current value (as in the original game).  Anti-aliasing is the
+    // exception: a file without the key predates it, so it means off.
+    Resolution res = mResolution;
+    bool fullscreen = mFullscreen;
+    int antiAliasing = DefaultAntiAliasing;
+
     while ( config.ReadProperty( property, value ) )
     {
         if( _stricmp( property, "display" ) == 0 )
         {
             if( _stricmp( value, "window" ) == 0 )
             {
-                mFullscreen = false;
+                fullscreen = false;
             }
             else if( _stricmp( value, "fullscreen" ) == 0 )
             {
-                mFullscreen = true;
+                fullscreen = true;
             }
         }
         else if( _stricmp( property, "resolution" ) == 0 )
         {
-            if( strcmp( value, "640x480" ) == 0 )
+            // Look the "WxH" string up in the resolution table.  An unknown
+            // string is ignored, as in the original game.
+            for( int i = 0; i < NumResolutionTableEntries; i++ )
             {
-                mResolution = Res_640x480;
-            }
-            else if( strcmp( value, "800x600" ) == 0 )
-            {
-                mResolution = Res_800x600;
-            }
-            else if( strcmp( value, "1024x768" ) == 0 )
-            {
-                mResolution = Res_1024x768;
-            }
-            else if( strcmp( value, "1152x864" ) == 0 )
-            {
-                mResolution = Res_1152x864;
-            }
-            else if( strcmp( value, "1280x1024" ) == 0 )
-            {
-                mResolution = Res_1280x1024;
-            }
-            else if( strcmp( value, "1600x1200" ) == 0 )
-            {
-                mResolution = Res_1600x1200;
+                if( strcmp( value, ResolutionTable[ i ].configString ) == 0 )
+                {
+                    res = ResolutionTable[ i ].res;
+                    break;
+                }
             }
         }
         else if( _stricmp( property, "bpp" ) == 0 )
         {
-            if( strcmp( value, "16" ) == 0 )
-            {
-                mbpp = 16;
-            }
-            else if( strcmp( value, "32" ) == 0 )
-            {
-                mbpp = 32;
-            }
+            // Colour depth is no longer a setting: the game always uses
+            // DisplayBPP.  The key is still recognised (and written by
+            // SaveConfig) so existing simpsons.ini files read the same way.
         }
         else if( _stricmp( property, "gamma" ) == 0 )
         {
@@ -1110,10 +1384,71 @@ void Win32Platform::LoadConfig( ConfigString& config )
                 GetRenderFlow()->SetGamma( val );
             }
         }
+        else if( _stricmp( property, "antialiasing" ) == 0 )
+        {
+            // Samples per pixel.  Anything that is not a plain number is
+            // treated as off; SetAntiAliasing below turns numbers that are
+            // not an offered level into off too.
+            char* end = NULL;
+            long samples = strtol( value, &end, 10 );
+            if( end != value && *end == '\0' )
+            {
+                antiAliasing = static_cast< int >( samples );
+            }
+            else
+            {
+                antiAliasing = DefaultAntiAliasing;
+            }
+        }
     }
 
     // apply the new settings.
-    SetResolution( mResolution, mbpp, mFullscreen );
+    SetAntiAliasing( antiAliasing );
+    ApplyConfiguredResolution( res, fullscreen );
+}
+
+//=============================================================================
+// Win32Platform::ApplyConfiguredResolution
+//=============================================================================
+// Description: Applies a display mode from the config file or the defaults.
+//              If the monitor refuses it (the file came from another
+//              monitor, or the window would not fit on this desktop), falls
+//              back so that mResolution / mFullscreen, the real display and
+//              the next saved config always agree.
+//
+// Parameters:  res - the resolution asked for
+//              fullscreen - the display mode asked for
+//
+// Returns:     n/a
+//
+// Notes:       The anti-aliasing setting must be set before this is called.
+//              This does not save the config file: it runs while the file
+//              is being loaded, and saving then would overwrite the sections
+//              that have not been read yet.  The corrected mode is written
+//              the next time the config is saved.
+//=============================================================================
+
+void Win32Platform::ApplyConfiguredResolution( Resolution res, bool fullscreen )
+{
+    // 1. The mode asked for.
+    if( SetResolution( res, DisplayBPP, fullscreen ) )
+    {
+        return;
+    }
+
+    // 2. The starting resolution, keeping the display mode asked for.
+    if( res != StartingResolution &&
+        SetResolution( StartingResolution, DisplayBPP, fullscreen ) )
+    {
+        return;
+    }
+
+    // 3. Keep the mode that is already running.  The failed SetResolution
+    //    calls did not touch mResolution, mbpp or mFullscreen, so they still
+    //    describe it.  Re-initialise it anyway, so the anti-aliasing setting
+    //    takes effect and the window is placed on this desktop.
+    InitializeContext();
+    ResizeWindow();
 }
 
 //=============================================================================
@@ -1125,59 +1460,34 @@ void Win32Platform::LoadConfig( ConfigString& config )
 //
 // Returns:     
 //
-// Notes:
+// Notes:       Writes NumSystemConfigProperties properties.
 //=============================================================================
 
 void Win32Platform::SaveConfig( ConfigString& config )
 {
     config.WriteProperty( "display", mFullscreen ? "fullscreen" : "window" );
 
-    const char* res = "800x600";
-    switch( mResolution )
+    const ResolutionInfo* resInfo = FindResolutionInfo( mResolution );
+    if( resInfo == NULL )
     {
-        case Res_640x480:
-        {
-            res = "640x480";
-            break;
-        }
-        case Res_800x600:
-        {
-            res = "800x600";
-            break;
-        }
-        case Res_1024x768:
-        {
-            res = "1024x768";
-            break;
-        }
-        case Res_1152x864:
-        {
-            res = "1152x864";
-            break;
-        }
-        case Res_1280x1024:
-        {
-            res = "1280x1024";
-            break;
-        }
-        case Res_1600x1200:
-        {
-            res = "1600x1200";
-            break;
-        }
-        default:
-        {
-            rAssert( false );
-        }
+        // mResolution is only ever set from the table; write the starting
+        // resolution rather than nothing if that is ever broken.
+        rAssert( false );
+        resInfo = FindResolutionInfo( StartingResolution );
     }
 
-    config.WriteProperty( "resolution", res );
+    config.WriteProperty( "resolution", resInfo->configString );
 
+    // Always DisplayBPP now; still written for files read by older builds.
     config.WriteProperty( "bpp", mbpp == 16 ? "16" : "32" );
 
     char gamma[20];
     sprintf( gamma, "%f", GetRenderFlow()->GetGamma() );
     config.WriteProperty( "gamma", gamma );
+
+    char antiAliasing[ 16 ];
+    sprintf_s( antiAliasing, "%d", mAntiAliasing );
+    config.WriteProperty( "antialiasing", antiAliasing );
 }
 
 
@@ -1201,18 +1511,15 @@ Win32Platform::Win32Platform( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPST
     mpPlatform( NULL ),
     mpContext( NULL ),
     mResolution( StartingResolution ),
-    mbpp( StartingBPP )
+    mbpp( StartingBPP ),
+    mAntiAliasing( DefaultAntiAliasing )
 {
     mhInstance = hInstance;
     mFullscreen = false;
 
-    mScreenWidth = GetSystemMetrics(SM_CXSCREEN);
-    mScreenHeight = GetSystemMetrics(SM_CYSCREEN);
-
-    while (mScreenWidth > 1600 ) // probably multimonitor
-    {
-        mScreenWidth /= 2;
-    }
+    // The game starts windowed (InitializeWindow created the window), so the
+    // desktop is at its own resolution and its work area can be read.
+    mDesktopWorkArea = GetMonitorWorkArea( mhWnd );
 }
 
 
@@ -1611,6 +1918,12 @@ void Win32Platform::InitializeContext()
     //
     init.bpp = mbpp;
 
+    //
+    // Multisample anti-aliasing: samples per pixel, 0 for off.  The renderer
+    // uses fewer samples (or none) if the card cannot do this many.
+    //
+    init.nSamples = mAntiAliasing;
+
     init.lockToVsync = false;
 
     if( mpContext == NULL )
@@ -1635,69 +1948,112 @@ void Win32Platform::InitializeContext()
 //==============================================================================
 // Win32Platform::TranslateResolution
 //==============================================================================
-// Description: translates resolution enums to x and y
+// Description: translates resolution enums to x and y, using ResolutionTable
 //
 // Parameters:	resolution - the res enum
 //              x - corresponding width
 //              y - corresponding height
 //
-// Return:      N/A.
+// Return:      true if the resolution is in the table.  For any other value
+//              x and y are set to the starting resolution's size (never
+//              left uninitialised) and false is returned.
 //
 //==============================================================================
 
-void Win32Platform::TranslateResolution( Resolution res, int&x, int&y )
+bool Win32Platform::TranslateResolution( Resolution res, int&x, int&y )
 {
-    switch( res )
+    const ResolutionInfo* info = FindResolutionInfo( res );
+    if( info == NULL )
     {
-        case Res_640x480:
-        {
-            x = 640;
-            y = 480;
-            break;
-        }
-        case Res_800x600:
-        {
-            x = 800;
-            y = 600;
-            break;
-        }
-        case Res_1024x768:
-        {
-            x = 1024;
-            y = 768;
-            break;
-        }
-        case Res_1152x864:
-        {
-            x = 1152;
-            y = 864;
-            break;
-        }
-        case Res_1280x1024:
-        {
-            x = 1280;
-            y = 1024;
-            break;
-        }
-        case Res_1600x1200:
-        {
-            x = 1600;
-            y = 1200;
-            break;
-        }
-        default:
-        {
-            rAssert( false );
-        }
+        rAssert( false );
+        info = FindResolutionInfo( StartingResolution );
+        x = info->width;
+        y = info->height;
+        return false;
     }
+
+    x = info->width;
+    y = info->height;
+    return true;
+}
+
+//==============================================================================
+// Win32Platform::GetResolutionMenuString
+//==============================================================================
+// Description: Returns the text the Display menu shows for a resolution.
+//
+// Parameters:	res - the res enum
+//
+// Return:      "W x H", or NULL if the resolution is not in the table.
+//
+//==============================================================================
+
+const char* Win32Platform::GetResolutionMenuString( Resolution res )
+{
+    const ResolutionInfo* info = FindResolutionInfo( res );
+    return ( info != NULL ) ? info->menuString : NULL;
+}
+
+//==============================================================================
+// Win32Platform::GetSupportedResolutions
+//==============================================================================
+// Description: Lists the table resolutions the display adapter supports at
+//              DisplayBPP, for the Display menu.
+//
+// Parameters:	resolutions - receives the list, sorted by width and then
+//                            height (the order the menu cycles through)
+//              maxResolutions - size of the resolutions array
+//
+// Return:      Number of resolutions written.
+//
+//==============================================================================
+
+int Win32Platform::GetSupportedResolutions( Resolution* resolutions, int maxResolutions ) const
+{
+    int count = 0;
+
+    for( int i = 0; i < NumResolutionTableEntries && count < maxResolutions; i++ )
+    {
+        const ResolutionInfo& candidate = ResolutionTable[ i ];
+        if( !IsResolutionSupported( candidate.res, DisplayBPP ) )
+        {
+            continue;
+        }
+
+        // Insertion sort: shift larger modes up to make room.  The table is
+        // in enum order (legacy modes first), not size order.
+        int slot = count;
+        while( slot > 0 )
+        {
+            const ResolutionInfo* previous = FindResolutionInfo( resolutions[ slot - 1 ] );
+            bool previousIsLarger = ( previous->width > candidate.width ) ||
+                                    ( previous->width == candidate.width &&
+                                      previous->height > candidate.height );
+            if( !previousIsLarger )
+            {
+                break;
+            }
+
+            resolutions[ slot ] = resolutions[ slot - 1 ];
+            slot--;
+        }
+
+        resolutions[ slot ] = candidate.res;
+        count++;
+    }
+
+    return count;
 }
 
 //==============================================================================
 // Win32Platform::IsResolutionSupported
 //==============================================================================
-// Description: Determines if a resolution is supported on this pc
+// Description: Determines if a resolution is supported on this pc: the
+//              primary display adapter must list the mode at this colour
+//              depth.  This is checked for windowed mode too.
 //
 // Parameters:	resolution - the res enum
+//              bpp - colour depth
 //
 // Return:      true if supported.
 //
@@ -1707,12 +2063,20 @@ bool Win32Platform::IsResolutionSupported( Resolution res, int bpp ) const
 {
     int x,y;
 
-    TranslateResolution( res, x, y );
+    // A value outside the resolution table is never supported.
+    if( !TranslateResolution( res, x, y ) )
+    {
+        return false;
+    }
 
     // Get the display info for the device
     pddiDisplayInfo* displays = NULL;
     int num_adapters = mpContext->GetDevice()->GetDisplayInfo( &displays );
     rAssert( num_adapters > 0 );
+    if( num_adapters <= 0 || displays == NULL )
+    {
+        return false;
+    }
 
     // Go through the supported modes and see if we can do it.
     // Ignore the refresh rate - directx uses default.
@@ -1764,7 +2128,11 @@ BOOL Win32Platform::TrackMouseEvent( MOUSETRACKER* pMouseEventTracker )
 //
 // Returns:     n/a
 //
-// Notes:
+// Notes:       The client area is always exactly the resolution's size, and
+//              the window is centred in the desktop work area.  SetResolution
+//              refuses windowed modes that do not fit, so the window is only
+//              pinned to the work area's top-left corner if the desktop has
+//              shrunk since.
 //=============================================================================
 
 void Win32Platform::ResizeWindow()
@@ -1775,40 +2143,67 @@ void Win32Platform::ResizeWindow()
         return;
     }
 
-    int x,y,cx,cy;
-    RECT clientRect;
-
+    int cx,cy;
     TranslateResolution( mResolution, cx, cy );
 
-    if( cx < mScreenWidth )     // if the window fits on the desktop
-    {
-        x = ( mScreenWidth - cx ) / 2;
-        y = ( mScreenHeight - cy ) / 2;
-
-        // Adjust the rectangle for the title bar and borders
-        clientRect.left = x;
-        clientRect.top = y;
-        clientRect.right = x+cx;
-        clientRect.bottom = y+cy;
-        
-        AdjustWindowRect(&clientRect,WndStyle,FALSE);
-    }
-    else    // if the window is bigger than the client area
-    {
-        clientRect.left = 0;
-        clientRect.top = 0;
-        clientRect.right = cx;
-        clientRect.bottom = cy;
-    }
+    RECT windowRect;
+    CalculateWindowRect( cx, cy, mDesktopWorkArea, windowRect );
 
     SetWindowPos( mhWnd, 
                   HWND_TOP, 
-                  clientRect.left, 
-                  clientRect.top, 
-                  clientRect.right-clientRect.left,
-                  clientRect.bottom-clientRect.top,
+                  windowRect.left, 
+                  windowRect.top, 
+                  windowRect.right-windowRect.left,
+                  windowRect.bottom-windowRect.top,
                   0 );
     ShowWindow( mhWnd, SW_SHOW );
+}
+
+//=============================================================================
+// Win32Platform::UpdateDesktopWorkArea
+//=============================================================================
+// Description: Reads the work area of the monitor the game window is on
+//              into mDesktopWorkArea.
+//
+// Parameters:  n/a
+//
+// Returns:     n/a
+//
+// Notes:       Only call while the game is windowed.  In exclusive
+//              fullscreen the monitor runs at the game's resolution, so its
+//              work area would be that mode's size, not the desktop's.
+//=============================================================================
+
+void Win32Platform::UpdateDesktopWorkArea()
+{
+    rAssert( !mFullscreen );
+    mDesktopWorkArea = GetMonitorWorkArea( mhWnd );
+}
+
+//=============================================================================
+// Win32Platform::DoesWindowFitDesktop
+//=============================================================================
+// Description: Checks whether a game window with a client area of the given
+//              resolution, plus its caption and frame, fits in the desktop
+//              work area.
+//
+// Parameters:  res - the resolution
+//
+// Returns:     true if it fits
+//
+// Notes:
+//=============================================================================
+
+bool Win32Platform::DoesWindowFitDesktop( Resolution res ) const
+{
+    int cx,cy;
+    if( !TranslateResolution( res, cx, cy ) )
+    {
+        return false;
+    }
+
+    RECT windowRect;
+    return CalculateWindowRect( cx, cy, mDesktopWorkArea, windowRect );
 }
 
 //=============================================================================

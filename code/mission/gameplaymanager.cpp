@@ -349,7 +349,9 @@ void GameplayManager::SetMissionIndex( RenderEnums::MissionEnum mission )
 }
 
 
-bool GameplayManager::TestPosInFrustrumOfPlayer( const rmt::Vector& pos, int playerID, float radius )
+const float GameplayManager::FRUSTUM_TEST_FAR_PLANE = 600.0f;
+
+bool GameplayManager::TestPosInFrustrumOfPlayer( const rmt::Vector& pos, int playerID, float radius, float farPlane )
 {
     rAssert( 0 <= playerID && playerID < GetNumPlayers() );
 
@@ -358,7 +360,7 @@ bool GameplayManager::TestPosInFrustrumOfPlayer( const rmt::Vector& pos, int pla
     // Camera's quite far away in SuperSprint, so we'll omit the farplane hack
     if( ::GetGameplayManager()->GetGameType() != GameplayManager::GT_SUPERSPRINT )
     {
-        pCam->SetFarPlane(250.0f);
+        pCam->SetFarPlane(farPlane);
     }
     bool r = pCam->SphereVisible(pos, radius);
     pCam->SetFarPlane(oldFar);

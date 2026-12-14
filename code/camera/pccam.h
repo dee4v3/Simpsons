@@ -49,20 +49,23 @@ public:
         virtual unsigned int GetNumTargets() const { return mTarget == NULL ? 0 : 1; };
 
         virtual void SetCollisionOffset( const rmt::Vector* offset, unsigned int numCollisions, const rmt::Vector& groundOffset );
+        virtual float GetCollisionRadius() const { return 0.5f; };
         virtual float GetIntersectionRadius() const;
 
         SuperCamController* GetController() const { return mController; }
 
-        void SetPitchVelocity( float speed ) { m_fPitchVelocity += speed; }
+        void SetPitchVelocity( float speed ) { m_fPitchVelocity += speed; mMouseDeltaX += speed; }
         void SetYawVelocity( float speed )   { m_fYawVelocity += speed;   }
 
         float GetAngularSpeed()  const { return m_fAngularSpeed;  }
         float GetYawVelocity()   const { return m_fYawVelocity;   }
         float GetPitchVelocity() const { return m_fPitchVelocity; }
 
+        // Clean horizontal camera forward unit vector derived directly from mYaw
+        void GetCameraHeadingXZ( rmt::Vector* heading ) const;
 
 protected:
-    virtual void OnInit() { InitMyController(); };
+    virtual void OnInit() { InitMyController(); mInitialized = false; };
 
 private:
     ISuperCamTarget* mTarget;
@@ -76,6 +79,12 @@ private:
 
     float m_fInterpolationSpeed;
     int mLastPCCamFacing;
+
+    float mYaw;
+    float mPitch;
+    float mCurrentDist;
+    float mMouseDeltaX;
+    bool  mInitialized;
 
     //Prevent wasteful constructor creation.
     PCCam( const PCCam& pccam );

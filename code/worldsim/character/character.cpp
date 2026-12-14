@@ -1540,7 +1540,9 @@ void Character::PreSimUpdate( float timeins )
     //////////////////////////////////////////////////////
     // Sense and think.
     //
-    rmt::Vector direction;
+    // Start from zero: a controller that fills only some components must
+    // not leave stack garbage in the rest.
+    rmt::Vector direction( 0.0f, 0.0f, 0.0f );
     UpdateController( direction, timeins );
     if ( IsMovementLocked() == false )
     {
@@ -1795,10 +1797,14 @@ void Character::UpdateDesiredDirAndSpeed( const rmt::Vector& dir )
         SetDesiredDir( currAngle );
         */
 
+        // Always replace direction with actual movement input so mouse delta
+        // in direction.x never causes the character to walk when WASD is idle.
+        direction.Set( dirX, 0.0f, dirZ );
+
         if ( !rmt::Epsilon( dirX, 0, 0.01f ) || !rmt::Epsilon( dirZ, 0, 0.01f ) )
         {
             rmt::Vector camHeading;
-            cam->GetHeading( &camHeading );
+            pPCCam->GetCameraHeadingXZ( &camHeading );
             camHeading.y = 0.0f;
 
             rmt::Vector tmpHeading;
@@ -1828,8 +1834,6 @@ void Character::UpdateDesiredDirAndSpeed( const rmt::Vector& dir )
             mInvParentTransform.RotateVector( tmpHeading, &tmpHeading );
             float currAngle = choreo::GetWorldAngle( tmpHeading.x, tmpHeading.z );
             SetDesiredDir( currAngle );
-
-            direction.x = dirX;
         }
     }
     else // We reached here cuz we're either an NPC or we're not in PC_CAM
@@ -2951,8 +2955,12 @@ Character::eCollisionType Character::SolveCollisionWithStatic( const rmt::Vector
         }
 
         int nAway = 0;
+        int nMoveAway = 0;
         rmt::Vector facing;
         GetFacing(facing);
+        rmt::Vector desiredMove;
+        desiredMove.Sub( desiredPos, mLastFramePos );
+        desiredMove.y = 0.0f;
 
         for(int i = 0; i < mCurrentCollision; i++)
         {
@@ -2960,9 +2968,13 @@ Character::eCollisionType Character::SolveCollisionWithStatic( const rmt::Vector
             {
                 nAway++;
             }
+            if( mCollisionData[ i ].mCollisionNormal.Dot(desiredMove) > 0.0f)
+            {
+                nMoveAway++;
+            }
         }
 
-        if(nAway == mCurrentCollision)
+        if(nAway == mCurrentCollision || nMoveAway == mCurrentCollision)
         {
             lock = false;
         }
@@ -3058,47 +3070,26 @@ Character::eCollisionType Character::SolveCollisionWithStatic( const rmt::Vector
             // 
             float dot = normalizeDiff.DotProduct( mCollisionData[ i ].mCollisionNormal );
             rmt::Vector adjPos = mCollisionData[ i ].mCollisionNormal;
-            bool bSolve = true;
+
+            // Compute the minimum outward shift needed so outPos clears the
+            // obstacle. Never apply a negative shift along the outward normal,
+            // which previously pulled the character back into the object when
+            // trying to walk away from it.
+            float penetration = ( mCollisionData[ i ].mCollisionDistance < 0.0f )
+                ? -mCollisionData[ i ].mCollisionDistance
+                : 0.0f;
+            float tempDist = ( dist * -dot ) + penetration;
+            bool bSolve = ( tempDist > 0.0f );
             if ( bSolve )
             {
-                // Scale the distance against the collision normal.
-                //
-                float tempDist = dist;
-                tempDist *= -dot; 
-
-                // We only want to add the collision distance to
-                // tempDist (the distance we will scale the motion vector)
-                // when the collDist is gt zero, ie NOT interpentrating.
-                // If we are interpenetrating, NOT adding the collDist
-                // will snap us to the surface of the collision.
-                //
-                static bool sbPositive = true;
-                static bool sbNegative = true;
-                if (  mCollisionData[ i ].mCollisionDistance < 0.0f )
+                if ( sbOutput )
                 {
-                    if ( sbNegative )
-                    {
-                        tempDist -= mCollisionData[ i ].mCollisionDistance;
-                        if ( sbOutput ) rDebugPrintf( "collision %.4f (%.2f, %.2f, %.2f) %s\n",
-                            mCollisionData[ i ].mCollisionDistance,
-                            mCollisionData[ i ].mCollisionNormal.x,
-                            mCollisionData[ i ].mCollisionNormal.y,
-                            mCollisionData[ i ].mCollisionNormal.z,
-                            mCollisionData[ i ].mpCollisionVolume->GetCollisionObject( )->GetName( ) );
-                    }
-                }
-                else if ( mCollisionData[ i ].mCollisionDistance > 0.0f )
-                {
-                    if( sbPositive )
-                    {
-                        tempDist += mCollisionData[ i ].mCollisionDistance;
-                        if ( sbOutput ) rDebugPrintf( "collision %.4f (%.2f, %.2f, %.2f) %s\n",
-                            mCollisionData[ i ].mCollisionDistance,
-                            mCollisionData[ i ].mCollisionNormal.x,
-                            mCollisionData[ i ].mCollisionNormal.y,
-                            mCollisionData[ i ].mCollisionNormal.z,
-                            mCollisionData[ i ].mpCollisionVolume->GetCollisionObject( )->GetName( ) );
-                    }
+                    rDebugPrintf( "collision %.4f (%.2f, %.2f, %.2f) %s\n",
+                        mCollisionData[ i ].mCollisionDistance,
+                        mCollisionData[ i ].mCollisionNormal.x,
+                        mCollisionData[ i ].mCollisionNormal.y,
+                        mCollisionData[ i ].mCollisionNormal.z,
+                        mCollisionData[ i ].mpCollisionVolume->GetCollisionObject( )->GetName( ) );
                 }
                 adjPos.Scale( tempDist );
 

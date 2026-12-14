@@ -191,7 +191,11 @@ public:
     virtual bool IsSundayDrive();
     virtual bool IsSuperSprint();
 
-    bool TestPosInFrustrumOfPlayer( const rmt::Vector& pos, int playerID, float radius = 3.0f );
+    // Far plane (m) TestPosInFrustrumOfPlayer tests against when the caller
+    // does not give one.
+    static const float FRUSTUM_TEST_FAR_PLANE;
+
+    bool TestPosInFrustrumOfPlayer( const rmt::Vector& pos, int playerID, float radius = 3.0f, float farPlane = FRUSTUM_TEST_FAR_PLANE );
 
     //
     // Tells the manager that presentation stuff is done and it

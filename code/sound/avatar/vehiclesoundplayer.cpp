@@ -156,8 +156,10 @@ class EngineState
         void SetActive( bool isActive, float prevPitch = 0.0f );
 
         void StartFade( float initialTrim, bool stopAfterFade = true );
+        void CancelFade() { m_fadeTrim = 0.0f; }
         bool IsFading();
         void ServiceFade( unsigned int elapsedTime );
+        SimpsonsSoundPlayer* GetPlayer() { return( m_player ); }
 
         void SetTrim( float trim );
 
@@ -699,6 +701,15 @@ void NormalEngineState::Service( unsigned int elapsedTime )
                     m_vehicle->mDesignerParams.mDpTopSpeedKmh );
             }
 
+            if( !_finite( newPitch ) || newPitch <= 0.0f )
+            {
+                newPitch = m_parameters->GetIdleEnginePitch();
+            }
+            if( !_finite( m_currentPitch ) || m_currentPitch <= 0.0f )
+            {
+                m_currentPitch = newPitch;
+            }
+
             pitchDiff = newPitch - m_currentPitch;
             maxDiff = static_cast<float>(elapsedTime) / m_parameters->GetMsecsPerOctaveCap();
 
@@ -717,9 +728,18 @@ void NormalEngineState::Service( unsigned int elapsedTime )
                 m_currentPitch += ( pitchDiff < -maxDiff ) ? -maxDiff : pitchDiff;
             }
 
-            if( m_currentPitch > m_revLimit )
+            if( m_revLimit > 0.0f && m_currentPitch > m_revLimit )
             {
                 m_currentPitch = m_revLimit;
+            }
+            if( m_currentPitch < 0.05f )
+            {
+                m_currentPitch = 0.05f;
+            }
+
+            if( !(m_player->IsInUse()) )
+            {
+                m_player->PlaySound( m_resourceKey );
             }
 
             m_player->SetPitch( m_currentPitch );
@@ -983,9 +1003,16 @@ void UpshiftEngineState::startup( float prevPitch )
     // Don't forget to subtract one from the gear because the parameter calculation
     // will already have signalled the upshift, and we still want the old gear's pitch
     //
-    m_startPitch = m_parameters->CalculateEnginePitch( currentGear - 1, currentSpeed,
-                                                       m_vehicle->mDesignerParams.mDpTopSpeedKmh );
-    m_pitchDrop = m_parameters->GetGearShiftPitchDrop( currentGear );
+    if( currentGear > 1 )
+    {
+        m_startPitch = m_parameters->CalculateEnginePitch( currentGear - 1, currentSpeed,
+                                                           m_vehicle->mDesignerParams.mDpTopSpeedKmh );
+    }
+    else
+    {
+        m_startPitch = ( prevPitch > 0.0f ) ? prevPitch : m_parameters->GetIdleEnginePitch();
+    }
+    m_pitchDrop = ( currentGear > 0 ) ? m_parameters->GetGearShiftPitchDrop( currentGear ) : 0.0f;
     m_shiftTimeMsecs = m_parameters->GetDecayTimeMsecs();
     m_remainingTime = static_cast<unsigned int>(m_shiftTimeMsecs);
 
@@ -1045,7 +1072,7 @@ void DownshiftEngineState::Service( unsigned int elapsedTime )
         //
         // Calculate new engine pitch
         //
-        speedPercent = m_vehicle->GetSpeedKmh() / m_startSpeed;
+        speedPercent = ( m_startSpeed > 0.0f ) ? ( m_vehicle->GetSpeedKmh() / m_startSpeed ) : 0.0f;
         // For now, use idle engine pitch for bottom of pitch range
         idlePitch = m_parameters->GetIdleEnginePitch();
         m_currentPitch = idlePitch + ( speedPercent * ( m_startPitch - idlePitch ) );
@@ -1101,6 +1128,7 @@ void DownshiftEngineState::startup( float prevPitch )
     {
         m_player->PlaySound( m_resourceKey );
     }
+    SetTrim( 1.0f );
     m_player->SetPitch( m_startPitch );
 }
 
@@ -1203,8 +1231,9 @@ void InAirEngineState::startup( float prevPitch )
         m_player->PlaySound( m_resourceKey );
     }
 
-    m_currentPitch = prevPitch;
+    m_currentPitch = ( prevPitch > 0.0f ) ? prevPitch : m_parameters->GetIdleEnginePitch();
 
+    SetTrim( 1.0f );
     m_player->SetPitch( m_currentPitch );
 }
 
@@ -1293,6 +1322,8 @@ void ReverseEngineState::startup( float prevPitch )
     {
         m_player->PlaySound( m_resourceKey );
     }
+
+    SetTrim( 1.0f );
 
     //
     // Call Service() to set the pitch
@@ -1410,11 +1441,12 @@ void IdleEngineState::startup( float prevPitch )
     }
 
     m_currentPitch = m_parameters->GetIdleEnginePitch();
-    if( prevPitch != m_currentPitch )
+    if( prevPitch > 0.0f && prevPitch != m_currentPitch )
     {
         m_currentPitch = prevPitch;
     }
 
+    SetTrim( 1.0f );
     m_player->SetPitch( m_currentPitch );
     SET_CURRENT_PITCH( m_currentPitch );
 }
@@ -1548,8 +1580,9 @@ void SkidEngineState::startup( float prevPitch )
         m_player->PlaySound( m_resourceKey );
     }
 
-    m_currentPitch = prevPitch;
+    m_currentPitch = ( prevPitch > 0.0f ) ? prevPitch : m_parameters->GetIdleEnginePitch();
 
+    SetTrim( 1.0f );
     m_player->SetPitch( m_currentPitch );
     SET_CURRENT_PITCH( m_currentPitch );
 }
@@ -1867,12 +1900,22 @@ void VehicleSoundPlayer::UpdateSoundParameters( unsigned int elapsedTime )
         SET_LOCAL_SHIFT_IN_PROGRESS( false );
 
         //
-        // Start up any states that were marked for activation during servicing
+        // Start up any states that were marked for activation during servicing.
+        // Cancel any lingering fades on sibling states that share the same
+        // SimpsonsSoundPlayer so they cannot overwrite our trim back to 0.
         //
         for( i = 0; i < NUM_ENGINE_STATES; i++ )
         {
             if( activateState[i] )
             {
+                SimpsonsSoundPlayer* sharedPlayer = m_engineStates[i]->GetPlayer();
+                for( int j = 0; j < NUM_ENGINE_STATES; j++ )
+                {
+                    if( j != i && m_engineStates[j]->GetPlayer() == sharedPlayer )
+                    {
+                        m_engineStates[j]->CancelFade();
+                    }
+                }
                 m_engineStates[i]->SetActive( true, prevStatePitch[i] );
             }
 

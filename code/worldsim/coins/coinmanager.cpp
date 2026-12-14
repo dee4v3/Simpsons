@@ -79,7 +79,7 @@ static float BOUNCE_DAMPENING = 0.6f; // How much energy does the coin retain wh
 
 static float FLYING_TIME = 0.25f; // How long does it take to fly up to the HUD.
 #define I_FLYING_TIME ( 1.0f / FLYING_TIME )
-static float MAX_VISIBLITY = 60.0f; // How far away is the coin.
+static float MAX_VISIBLITY = 1200.0f; // How far away is the coin. Matches the world draw distance (WorldScene), so coins do not pop in.
 static float COUNTER_X = 0.45f;  // Where is the destination we are flying the coin up to.
 static float COUNTER_Y = 0.45f;  // Where is the destination we are flying the coin up to.
 #ifdef RAD_XBOX
@@ -129,7 +129,7 @@ static const float GRAVITY = 0.9f;
 static const float BOUNCE_DAMPENING = 0.6f; // How much energy does the coin retain when it hits the ground.
 static const float FLYING_TIME = 0.25f; // How long does it take to fly up to the HUD.
 static const float I_FLYING_TIME = 1.0f / FLYING_TIME;
-static const float MAX_VISIBLITY = 60.0f; // How far away is the coin.
+static const float MAX_VISIBLITY = 1200.0f; // How far away is the coin. Matches the world draw distance (WorldScene), so coins do not pop in.
 static const float COUNTER_X = 0.25f;  // Where is the destination we are flying the coin up to.
 static const float COUNTER_Y = 0.4f;  // Where is the destination we are flying the coin up to.
 #ifdef RAD_XBOX
@@ -232,7 +232,7 @@ CoinManager::CoinManager() :
     radDbgWatchAddFloat( &COUNTER_X, "Animation - HUD X position", "Coins", 0, 0, -0.7f, 0.7f );
     radDbgWatchAddFloat( &COUNTER_Y, "Animation - HUD Y position", "Coins", 0, 0, -0.7f, 0.7f );
     radDbgWatchAddFloat( &SPARKLE_FLOAT, "Animation - Sparkle float", "Coins", 0, 0, 0.0f, 0.5f );
-    radDbgWatchAddFloat( &MAX_VISIBLITY, "Visibility culling distance", "Coins", 0, 0, 10.0f, 100.0f );
+    radDbgWatchAddFloat( &MAX_VISIBLITY, "Visibility culling distance", "Coins", 0, 0, 10.0f, 1200.0f );
     radDbgWatchAddShort( &mNumActiveCoins, "Active coin count", "Coins", 0, 0, 0, NUM_COINS, true );
     radDbgWatchAddInt( &dbg_CoinsDrawn, "Drawn coin count", "Coins", 0, 0, 0, NUM_COINS, true );
     radDbgWatchAddInt( &dbg_MaxCoins, "Max active coins", "Coins", 0, 0, 0, NUM_COINS, true );
@@ -945,6 +945,16 @@ void CoinManager::Render( void )
                 if( c.State == CS_Collected )
                 {
                     camera->WorldToView( c.Position, &c.Position );
+                    // The fly-up is drawn in the GUI's 4:3 space, which lines
+                    // up with the world camera's view space only while the
+                    // camera uses its authored aspect. A Hor+ widescreen
+                    // camera (tCamera::EnableHorPlus) has a k times wider
+                    // effective aspect, so its view space y is k times
+                    // smaller for the same point on screen; scale it back so
+                    // the coin starts where it was seen. Without Hor+ the
+                    // ratio is exactly 1.
+                    const float viewToHudScaleY = camera->GetEffectiveAspectRatio() / camera->GetAspectRatio();
+                    c.Position.y *= viewToHudScaleY;
                     c.Velocity.Sub( rmt::Vector( COUNTER_X, COUNTER_Y, 0.0f ), c.Position );
                     c.State = CS_FlyingToHUD;
                     ++mNumHUDFlying;
