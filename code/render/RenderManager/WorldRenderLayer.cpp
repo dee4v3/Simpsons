@@ -82,6 +82,67 @@ static unsigned char gWashColourR = DEFAULT_R;
 static unsigned char gWashColourG = DEFAULT_G;
 static unsigned char gWashColourB = DEFAULT_B;
 
+//-------------------------------------------------------------------------
+// Distant-horizon diorama tagging for Evergreen Terrace (Levels 1, 4, 7)
+//
+// l1r1.p3d, l4r1.p3d, and l7r1.p3d contain a low-detail horizon diorama
+// (common_gens62Shape_000..014) whose vertices physically overlap the
+// playable roads of lXr3.p3d and lXz4.p3d. With all exterior zones kept
+// resident in RAM, those meshes are tagged by UID (so it works in Release
+// builds where tName text is stripped) and toggled by RenderManager based
+// on the original ZoneEventLocator load/dump transitions for lXr1.p3d.
+//-------------------------------------------------------------------------
+static bool IsEvergreenRail1ZoneUID( tUID sectionUID )
+{
+    static const tUID sR1ZoneUIDs[] =
+    {
+        tName::MakeUID( "l1r1.p3d" ),
+        tName::MakeUID( "l4r1.p3d" ),
+        tName::MakeUID( "l7r1.p3d" ),
+        tName::MakeUID( "L1R1.P3D" ),
+        tName::MakeUID( "L4R1.P3D" ),
+        tName::MakeUID( "L7R1.P3D" )
+    };
+    for( unsigned int i = 0; i < sizeof( sR1ZoneUIDs ) / sizeof( sR1ZoneUIDs[0] ); ++i )
+    {
+        if( sectionUID == sR1ZoneUIDs[i] )
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool IsEvergreenRail1BackdropUID( tUID entityUID )
+{
+    static const tUID sBackdropUIDs[] =
+    {
+        tName::MakeUID( "common_gens62Shape_000" ),
+        tName::MakeUID( "common_gens62Shape_001" ),
+        tName::MakeUID( "common_gens62Shape_002" ),
+        tName::MakeUID( "common_gens62Shape_003" ),
+        tName::MakeUID( "common_gens62Shape_004" ),
+        tName::MakeUID( "common_gens62Shape_005" ),
+        tName::MakeUID( "common_gens62Shape_006" ),
+        tName::MakeUID( "common_gens62Shape_007" ),
+        tName::MakeUID( "common_gens62Shape_008" ),
+        tName::MakeUID( "common_gens62Shape_009" ),
+        tName::MakeUID( "common_gens62Shape_010" ),
+        tName::MakeUID( "common_gens62Shape_011" ),
+        tName::MakeUID( "common_gens62Shape_012" ),
+        tName::MakeUID( "common_gens62Shape_013" ),
+        tName::MakeUID( "common_gens62Shape_014" )
+    };
+    for( unsigned int i = 0; i < sizeof( sBackdropUIDs ) / sizeof( sBackdropUIDs[0] ); ++i )
+    {
+        if( entityUID == sBackdropUIDs[i] )
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 //************************************************************************
 //
 // Global Data, Local Data, Local Classes
@@ -459,6 +520,11 @@ void WorldRenderLayer::AddGuts( StaticEntityDSG* ipStaticEntityDSG )
 
    if(mDynaLoadState==msLoad)
    {
+      if( IsEvergreenRail1ZoneUID( mCurLoadUID ) &&
+          IsEvergreenRail1BackdropUID( ipStaticEntityDSG->GetUID() ) )
+      {
+         ipStaticEntityDSG->MarkAsR1Backdrop();
+      }
       mLoadLists[mCurLoadIndex]->mSEntityElems.Add(ipStaticEntityDSG);      
    }
    else

@@ -276,6 +276,7 @@ private:
     int mInitPedGroupId;
 
     bool mShowHUD : 1;
+    bool mInitialR1BackdropVisible : 1;
 
     int mNumValidFailureHints;
 

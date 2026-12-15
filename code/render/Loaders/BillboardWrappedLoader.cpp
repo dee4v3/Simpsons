@@ -178,9 +178,9 @@ tEntity* BillboardWrappedLoader::LoadObject
 	pStaticEntity->SetName( pBQGroup->GetName() );
 	const char* name = pStaticEntity->GetName();
 
-	// Billboards anre't always translucent
-    // This can happen when they are using alpha test to carve out the opaque sections
-    // check the shader
+    // Billboards aren't always translucent.
+    // This can happen when they are using alpha test to carve out the opaque sections.
+    // Check the shader.
     tShader* shader = pBQGroup->GetShader();
     if ( shader->mTranslucent )
     {
@@ -189,6 +189,14 @@ tEntity* BillboardWrappedLoader::LoadObject
     else
     {
         pStaticEntity->mTranslucent = false;
+        // Opaque (alpha-tested) billboards render in WorldScene::RenderOpaque, which
+        // sorts by shader UID rather than depth. If zWrite was left disabled in the
+        // art data (e.g. Evergreen Terrace r2/z3 tree billboards), opaque geometry
+        // drawn later in the pass will overwrite the closer billboard.
+        if ( pBQGroup->GetZTest() && !pBQGroup->GetZWrite() )
+        {
+            pBQGroup->SetZWrite( true );
+        }
     }
 
 	pStaticEntity->SetDrawable(pBQGroup);

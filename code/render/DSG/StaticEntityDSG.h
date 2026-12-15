@@ -63,11 +63,14 @@ public:
 
    virtual void SetShader(tShader* pShader, int i)
    {
-       if(mIsGeo)
+       if(mIsGeo & GEO)
        {
            ((tGeometry*)mpDrawstuff)->SetShader(i,pShader);
        }
    }
+
+   void MarkAsR1Backdrop() { mIsGeo |= IS_R1_BACKDROP; }
+   static void SetShowR1Backdrop( bool show ) { msShowR1Backdrop = show; }
 
 protected:
    void SetInternalState();
@@ -81,13 +84,15 @@ protected:
    // MS 11
    enum
    {
-       NOT_GEO      = 0x0,
-       GEO          = 0x1,
-       IS_SHADOW    = 0x2
+       NOT_GEO        = 0x0,
+       GEO            = 0x1,
+       IS_SHADOW      = 0x2,
+       IS_R1_BACKDROP = 0x4
    };
 
    int mIsGeo;
    tDrawable* mpDrawstuff;
+   static bool msShowR1Backdrop;
 private:
 };
 

@@ -23,6 +23,7 @@
 // Global Data, Local Data, Local Classes
 //
 //************************************************************************
+bool StaticEntityDSG::msShowR1Backdrop = true;
 
 //************************************************************************
 //
@@ -221,6 +222,10 @@ void StaticEntityDSG::Display()
     char profileName[] = "  StaticEntityDSG Display";
 #endif
     if(IS_DRAW_LONG) return;
+    if( ( mIsGeo & IS_R1_BACKDROP ) && !msShowR1Backdrop )
+    {
+        return;
+    }
     DSG_BEGIN_PROFILE(profileName)
 
     if(mIsGeo & IS_SHADOW)
