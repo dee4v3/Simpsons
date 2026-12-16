@@ -38,6 +38,7 @@
 #include <render/IntersectManager/IntersectManager.h>
 #include <render/Loaders/AllWrappers.h>
 #include <render/DSG/IntersectDSG.h>
+#include <render/DSG/StaticEntityDSG.h>
 #include <render/DSG/WorldSphereDSG.h>
 #include <render/DSG/DSGFactory.h>
 #include <render/DSG/LensFlareDSG.h>
@@ -165,6 +166,21 @@ static char* sMissionLoadList[] =
    "everground.p3d"  //L1M1
 };
 
+// Rail 1 on the Evergreen Terrace map (Levels 1, 4, 7) contains a distant
+// horizon diorama (common_gens62Shape_*) that overlaps lXr3/lXz4 roads.
+static bool IsEvergreenRail1ZoneName( const char* zoneName )
+{
+    if( zoneName == NULL )
+    {
+        return false;
+    }
+    return ( zoneName[0] == 'l' || zoneName[0] == 'L' ) &&
+           ( zoneName[1] == '1' || zoneName[1] == '4' || zoneName[1] == '7' ) &&
+           ( zoneName[2] == 'r' || zoneName[2] == 'R' ) &&
+           ( zoneName[3] == '1' ) &&
+           ( zoneName[4] == '.' || zoneName[4] == '\0' );
+}
+
 bool ENABLE_MOTION_BLUR = true;
 
 float BLUR_SCALE = 0.9f;
@@ -208,6 +224,7 @@ void RenderManager::DumpAllLoadedData
 ( 
 )
 {
+   StaticEntityDSG::SetShowR1Backdrop( true );
    mpRenderLayers[RenderEnums::LevelSlot]->Freeze();
 //   mpRenderLayers[RenderEnums::LevelSlot]->NullifyGuts();
    mpRenderLayers[RenderEnums::LevelSlot]->Kill();
@@ -1407,15 +1424,15 @@ BEGIN_PROFILE( "RenderManager HandleEvent" );
                 mbIgnoreVisibilityClear = true;
             }
             mbInVsibilityVolume  = true;
-            tMark curMark = SpatialTreeIter::msFilterInvisible;
+            tMark curMark = SpatialTreeIter::msFilterVisible;
             int numOccluders = pOccLocator->GetNumOccTriggers();
             int stopCondition = pOccLocator->GetNumTriggers();
-            for(int i=1; i<stopCondition; i++)
-            { 
-                if(i>numOccluders)
-                    curMark = SpatialTreeIter::msFilterVisible;
-                else
-                    curMark = SpatialTreeIter::msFilterInvisible;
+            // Skip msFilterInvisible occlusion volumes (e.g. occ04 on the Level 1/4
+            // drawbridge, which hid Burns's Mansion and the Power Plant as a 2003
+            // console performance optimization when draw distance was 200 m).
+            for(int i=numOccluders+1; i<stopCondition; i++)
+            {
+                curMark = SpatialTreeIter::msFilterVisible;
 
                 if(pOccLocator->GetTriggerVolume(i)->GetType() == TriggerVolume::SPHERE )
                 {
@@ -1458,6 +1475,7 @@ BEGIN_PROFILE( "RenderManager HandleEvent" );
          mbFirstDynamicZone = true;
    case EVENT_LOCATOR+LocatorEvent::DYNAMIC_ZONE:
    {
+         const bool isInitialMissionLoad = ( id == EVENT_FIRST_DYNAMIC_ZONE_START );
          ZoneEventLocator* pZEL = (ZoneEventLocator*)pEventData;
          //HeapMgr()->DumpHeapStats(true);
 
@@ -1537,6 +1555,14 @@ BEGIN_PROFILE( "Dump Zones" );
             for(i=0; i<mpZEL->GetNumDumpZones(); i++)
             {
                const char* dumpZoneName = mpZEL->GetDumpZone(i);
+               // Even though l1r1/l4r1/l7r1 stay loaded in RAM, hide their
+               // distant horizon diorama whenever a zone trigger would have
+               // dumped Rail 1 so it never overlaps lXr3/lXz4 roads.
+               if( IsEvergreenRail1ZoneName( dumpZoneName ) )
+               {
+                   StaticEntityDSG::SetShowR1Backdrop( false );
+               }
+
                // Keep exterior zones/rails (lXz*.p3d / lXr*.p3d) loaded in RAM on modern PC
                // to eliminate distant zone pop-in; still dump interiors (lXi*.p3d) normally.
                bool isExteriorZone = dumpZoneName &&
@@ -1555,6 +1581,21 @@ BEGIN_PROFILE( "Dump Zones" );
 
                //mpRenderLayers[msLayer & RenderEnums::LayerOnlyMask]->DumpDynaLoad(GiveItAFuckinName);
                mpRenderLayers[RenderEnums::LevelSlot]->DumpDynaLoad(GiveItAFuckinName, mEntityDeletionList);
+            }
+
+            // Re-enable the Rail 1 distant backdrop when returning to the east
+            // side of the map via a world ZoneEventLocator (which always has
+            // dump zones, unlike the synthetic initial mission preload locator).
+            if( !isInitialMissionLoad && mpZEL->GetNumDumpZones() > 0 )
+            {
+               for( i = 0; i < mpZEL->GetNumLoadZones(); i++ )
+               {
+                  if( IsEvergreenRail1ZoneName( mpZEL->GetLoadZone(i) ) )
+                  {
+                     StaticEntityDSG::SetShowR1Backdrop( true );
+                     break;
+                  }
+               }
             }
 
 BEGIN_PROFILE( "Trigger IntDump Event" );

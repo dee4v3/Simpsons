@@ -48,6 +48,7 @@
 #include <meta/carstartlocator.h>
 #include <render/rendermanager/rendermanager.h>
 #include <render/rendermanager/worldrenderlayer.h>
+#include <render/DSG/StaticEntityDSG.h>
 
 #include <camera/supercammanager.h>
 #include <camera/supercamcentral.h>
@@ -143,6 +144,7 @@ Mission::Mission() :
     mDoorStars( NULL ),
     mInitPedGroupId( 0 ),
     mShowHUD( true ),
+    mInitialR1BackdropVisible( true ),
     mNumValidFailureHints( -1 )
 {
     strcpy( mcName, "" );
@@ -1183,6 +1185,23 @@ void Mission::SetRestartDynaload( const char* loadString, const char* interior)
 
     if( strcmp( loadString, "" ) != 0 )
     {
+        // On Levels 1, 4, and 7 (Evergreen Terrace map), record whether the
+        // mission's original pre-expansion zone set includes Rail 1 (lXr1.p3d).
+        // When spawning on the far side of the map (e.g. l1r3/l1z4), Rail 1's
+        // distant-horizon diorama must start hidden even though lXr1.p3d is
+        // preloaded below.
+        mInitialR1BackdropVisible = true;
+        if( (loadString[0] == 'l' || loadString[0] == 'L') &&
+            (loadString[1] == '1' || loadString[1] == '4' || loadString[1] == '7') )
+        {
+            char r1Lower[16];
+            char r1Upper[16];
+            sprintf( r1Lower, "l%cr1.p3d", loadString[1] );
+            sprintf( r1Upper, "L%cR1.P3D", loadString[1] );
+            mInitialR1BackdropVisible = ( strstr( loadString, r1Lower ) != NULL ||
+                                          strstr( loadString, r1Upper ) != NULL );
+        }
+
         // On exterior starts (no '@' interior marker), expand the dynaload list
         // to include all exterior zones/rails for this level so the entire world
         // renders without zone pop-in on modern hardware.
@@ -1580,6 +1599,7 @@ void Mission::InitDynaLoad()
 {
     rTuneAssertMsg( mDynaloadLoc, "DYNALOAD information is required in all missions!" );
 
+    StaticEntityDSG::SetShowR1Backdrop( mInitialR1BackdropVisible );
     GetEventManager()->TriggerEvent( EVENT_FIRST_DYNAMIC_ZONE_START, mDynaloadLoc );   
 
     // set the pedgroup sheeyatsu...
