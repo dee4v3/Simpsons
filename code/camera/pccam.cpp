@@ -258,7 +258,33 @@ void PCCam::Update( unsigned int milliseconds )
     float sinPitch = rmt::Sin( orbitPitch );
 
     rmt::Vector backDir( -forward.x * cosPitch, sinPitch, -forward.z * cosPitch );
-    rmt::Vector desiredPos = lookFrom + backDir * gMaxRodLength;
+    rmt::Vector uncollidedPos = lookFrom + backDir * gMaxRodLength;
+
+    // Resolve wall collision before SetCameraValues() so mCameraVirtualPosition
+    // is never placed inside a building while a camera transition is active.
+    IntersectionList& iList = GetSuperCamManager()->GetSCC( GetPlayerID() )->GetIntersectionList();
+
+    float targetDist = gMaxRodLength;
+    rmt::Vector intersection( 0.0f, 0.0f, 0.0f );
+    if ( iList.TestCameraRay( lookFrom, uncollidedPos, &intersection, 0.05f ) )
+    {
+        float hitDist = ( intersection - lookFrom ).Magnitude() - CAMERA_WALL_CLEARANCE;
+        targetDist = rmt::Clamp( hitDist, gMinRodLength, gMaxRodLength );
+    }
+
+    if ( isCut || isFirst || targetDist < mCurrentDist )
+    {
+        // Pull in immediately so the camera never clips through walls
+        mCurrentDist = targetDist;
+    }
+    else
+    {
+        // Ease smoothly back out when obstructions clear
+        float alpha = rmt::Clamp( CAMERA_RECOVER_SPEED * dt, 0.0f, 1.0f );
+        mCurrentDist += ( targetDist - mCurrentDist ) * alpha;
+    }
+
+    rmt::Vector desiredPos = lookFrom + backDir * mCurrentDist;
 
     //---------  Goofin' with the FOV
     if ( mController )
@@ -278,6 +304,7 @@ void PCCam::Update( unsigned int milliseconds )
         SetFOV( FOV );
     }
 
+    SetNearPlane( 0.15f );
     SetCameraValues( milliseconds, desiredPos, lookTo );
     SetFlag( (Flag)FIRST_TIME, false );
 }
@@ -296,6 +323,8 @@ void PCCam::Update( unsigned int milliseconds )
 //=============================================================================
 void PCCam::UpdateForPhysics( unsigned int milliseconds )
 {
+    (void)milliseconds;
+
     if ( !mTarget )
     {
         SetFlag( (Flag)CUT, false );
@@ -306,6 +335,48 @@ void PCCam::UpdateForPhysics( unsigned int milliseconds )
     mTarget->GetPosition( &lookFrom );
     lookFrom.Add( gOffset );
 
+    IntersectionList& iList = GetSuperCamManager()->GetSCC( GetPlayerID() )->GetIntersectionList();
+
+    if ( GetFlag( (Flag)TRANSITION ) || GetFlag( (Flag)SHAKE ) )
+    {
+        // During a transition or shake, SetCameraValues( 0, ... ) would not move
+        // the actual rendered camera (TransitionCamera scales by 0 ms), and the
+        // intermediate spherical blend arc can still swing through a nearby wall.
+        // Clamp the actual rendered camera position directly against walls.
+        tPointCamera* cam = GetCameraNonConst();
+        if ( cam )
+        {
+            rmt::Vector actualPos;
+            rmt::Vector actualTarg;
+            cam->GetPosition( &actualPos );
+            cam->GetTarget( &actualTarg );
+
+            rmt::Vector rayDir;
+            rayDir.Sub( actualPos, lookFrom );
+            float actualDist = rayDir.NormalizeSafe();
+
+            rmt::Vector intersection( 0.0f, 0.0f, 0.0f );
+            if ( actualDist > gMinRodLength &&
+                 iList.TestCameraRay( lookFrom, actualPos, &intersection, 0.05f ) )
+            {
+                float hitDist = ( intersection - lookFrom ).Magnitude() - CAMERA_WALL_CLEARANCE;
+                float clampedDist = rmt::Clamp( hitDist, gMinRodLength, actualDist );
+                if ( clampedDist < actualDist )
+                {
+                    rmt::Vector clampedPos = lookFrom + rayDir * clampedDist;
+                    CorrectDist( clampedPos, actualTarg );
+                    cam->SetPosition( clampedPos );
+                    cam->SetTarget( actualTarg );
+                    cam->SetVUp( UpdateVUP( clampedPos, actualTarg ) );
+                    SetFlag( (Flag)DIRTY_HEADING, true );
+                }
+            }
+        }
+
+        SetFlag( (Flag)CUT, false );
+        return;
+    }
+
     rmt::Vector desiredPos;
     GetPosition( &desiredPos );
 
@@ -314,7 +385,7 @@ void PCCam::UpdateForPhysics( unsigned int milliseconds )
     float desiredDist = rayDir.NormalizeSafe();
     if ( desiredDist < gMinRodLength )
     {
-        desiredDist = gMaxRodLength;
+        desiredDist = rmt::Clamp( mCurrentDist, gMinRodLength, gMaxRodLength );
         rmt::Vector forward;
         GetCameraHeadingXZ( &forward );
         rayDir.Set( -forward.x, rmt::Sin( DEFAULT_PITCH ), -forward.z );
@@ -322,30 +393,22 @@ void PCCam::UpdateForPhysics( unsigned int milliseconds )
         desiredPos = lookFrom + rayDir * desiredDist;
     }
 
-    IntersectionList& iList = GetSuperCamManager()->GetSCC( GetPlayerID() )->GetIntersectionList();
-
-    float targetDist = desiredDist;
+    // Re-check against post-physics target position so character movement during
+    // the physics substep cannot push the camera into a wall. Smooth zoom-out
+    // recovery already ran once in PCCam::Update().
+    float clampedDist = desiredDist;
     rmt::Vector intersection( 0.0f, 0.0f, 0.0f );
     if ( iList.TestCameraRay( lookFrom, desiredPos, &intersection, 0.05f ) )
     {
         float hitDist = ( intersection - lookFrom ).Magnitude() - CAMERA_WALL_CLEARANCE;
-        targetDist = rmt::Clamp( hitDist, gMinRodLength, desiredDist );
+        clampedDist = rmt::Clamp( hitDist, gMinRodLength, desiredDist );
+        if ( clampedDist < mCurrentDist )
+        {
+            mCurrentDist = clampedDist;
+        }
     }
 
-    float dt = rmt::Clamp( milliseconds * 0.001f, 0.0f, 0.1f );
-    if ( GetFlag( (Flag)CUT ) || targetDist < mCurrentDist )
-    {
-        // Pull in immediately so the camera never clips through walls
-        mCurrentDist = targetDist;
-    }
-    else
-    {
-        // Ease smoothly back out when obstructions clear
-        float alpha = rmt::Clamp( CAMERA_RECOVER_SPEED * dt, 0.0f, 1.0f );
-        mCurrentDist += ( targetDist - mCurrentDist ) * alpha;
-    }
-
-    rmt::Vector newPos = lookFrom + rayDir * mCurrentDist;
+    rmt::Vector newPos = lookFrom + rayDir * clampedDist;
 
     if ( mGroundOffset.y > 0.0f )
     {
