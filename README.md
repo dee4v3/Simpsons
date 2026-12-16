@@ -1,6 +1,6 @@
 # The Simpsons: Hit & Run — Direct3D 9 PC Port
 
-This is the original 2003 PC source code of *The Simpsons: Hit & Run*, updated to build with modern Visual Studio and to run natively on today's Windows PCs through Direct3D 9. You don't need an emulator or a graphics wrapper.
+Re-working SHAR has been a passion project for me, and this repo is a re-work of the original source code. I've added a few features to this build, such as more modern camera features, less object culling to reduce object and texture pop-in, and certain gameplay balancing.
 
 
 ### 1. Get the code
