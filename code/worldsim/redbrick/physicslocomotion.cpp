@@ -1210,9 +1210,11 @@ void PhysicsLocomotion::Update(float dt)
         }
         else
         {
-            // at least do this
+            // ApplyControllerForces2() (and therefore SetSkidLevel()) is skipped
+            // while at rest or airborne, so clear both burnout and skid levels to
+            // prevent SkidEngineState from staying latched on.
             mVehicle->mBurnoutLevel = 0.0f;
-
+            mVehicle->mSkidLevel = 0.0f;
         }
 
         if(GetCheatInputSystem()->IsCheatEnabled(CHEAT_ID_NO_TOP_SPEED) && mVehicle->mVehicleType == VT_USER)
